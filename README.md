@@ -1,66 +1,67 @@
 # I Ching Hexagram Calculator
 
-A self-contained I Ching reader and calculator for physical eight-sided dice, King Wen numbers and six-line notation. The calculator opens on **D8 Dice** with eight empty fields. The worked example is **53, Gradual Advance, with line 2 moving to give 57, Wind**. Opening the page never rolls dice. A direct link to a specific reading restores the corresponding D8 or number entry.
+[Open the calculator](https://thiagovscoelho.github.io/hexagram_calculator/) · [How the dice work](#how-the-dice-work) · [Derived hexagrams](#derived-hexagrams) · [Run locally](#run-locally)
 
-## Getting started
+Cast a hexagram with an eight-sided die, look one up by King Wen number, or enter six lines in familiar notation. Read the Chinese text alongside James Legge’s translation and explore the relationships between figures described in Edward A. Hacker’s *The I Ching Handbook*.
 
-Extract the ZIP into a folder and open **index.html** in a modern browser. Keep **assets**, **js** and **styles.css** beside it. There is no build step, package installation or external font request. To serve it locally, run `python3 -m http.server 8000` from that folder.
+## Try a reading
 
-The app works offline after extraction. Only links to outside references require a connection. Readings and preferences stay in the browser. Bookmarks use local storage, which can be cleared or unavailable, especially for local files or private browsing. If a reading matters to you, keep its notation or print it.
+With **D8 Dice** selected, paste `24784744` into **Lower** and choose **View hexagram**. The first two rolls give Mountain below and Wind above. Of the six line rolls, only the second causes a change. You’ll see **53, Gradual Advance**, changing to **57, Wind**.
 
-| Starting point | What to enter |
+The calculator opens with this example and a blank form. Opening the page never rolls the dice.
+
+| Starting point | Choose | How it works |
+| --- | --- | --- |
+| A physical die | **D8 Dice** | Roll twice, first for the lower trigram and then for the upper. For a reading with possible changes, roll six more times, from the bottom line to the top. |
+| A traditional number | **Number** | Enter 1–64 and select any moving lines. Line 1 is at the bottom. Leave all six unselected for a static reading. |
+| A recorded reading | **Notation** | Enter six line values, such as `867-877`, or use one of the [other formats](#notation). |
+| A new cast without a die | **Random cast** | The browser generates eight D8 rolls and displays the reading immediately. |
+| A name, pattern or theme | **All hexagrams** | Browse the King Wen sequence or search by number, English name, Chinese title, pinyin, binary pattern, trigrams or theme. |
+
+**D8 Dice** takes faces from 1 to 8. You can paste two or eight digits into **Lower**, or six into any line box. Leave all six line boxes blank to consult the figure without changes. If you already have line values from 6 to 9, use **Notation**.
+
+## Reading the result
+
+Count the lines **from the bottom up**. Solid lines are yang, broken lines are yin, and red rings mark moving lines. Select a line in the diagram to read its text, inspect its role and domain, or change whether it moves.
+
+| Tab | What you’ll find |
 | --- | --- |
-| D8 Dice | Enter the lower trigram first, then the upper. Add zero or six line rolls. Valid faces are 1 to 8. Type across the boxes, paste two or eight digits into Lower, or paste six into any line box. |
-| Number | A King Wen number from 1 to 64. Select moving lines, counting from the bottom. Typing a new number clears inherited moving lines. |
-| Random cast | Generates eight independent D8 rolls and shows the result and die faces immediately. |
-| Notation | A code for six lines in one format. Examples appear below. |
-| All hexagrams | Browse the King Wen sequence or search by number, name, pinyin, title, binary pattern, trigrams or theme. Selecting a figure opens it with no moving lines. |
+| **Reading** | The Judgment, moving lines, the resulting figure’s Judgment when applicable, the Great Image and a question for reflection. Expand the remaining lines to read them. The additional passages for 1 and 2 appear with the moving lines when all six change. |
+| **Structure** | Notation, decimal value, positions, roles, domains, correctness, related pairs, trigrams and emblems. Select an output format to copy the reading. |
+| **Derived** | The resulting figure, opposite, inverse and twelve nuclear results. |
+| **Sequences** | The Cycle, Flower and Story of the primary figure. |
 
-The input panel holds a draft until you select **View hexagram**. **Clear inputs** clears that draft. At the end of a long reading, **Back to inputs** returns to the form and keeps your draft. The diagram always represents the committed reading. Select any bar to see its text, role, domain and an option to change its movement. Red rings distinguish moving lines. Save a reading with the bookmark. The link icon copies a URL when hosted, or a portable notation code when opened from disk.
+Choose **Bilingual**, **English** or **Chinese** for the classic passages. The interface, plain-English renderings and reflection questions are in English. **Guide** and the information buttons explain the terms and cite sources.
 
-## Publishing the ZIP on GitHub Pages
+Select a related hexagram to read it on its own. Browser Back returns to the previous reading and tab. **Back to inputs** returns to the form without clearing your draft. **Clear inputs** clears the form while leaving the displayed reading in place.
 
-1. Extract the ZIP. Copy the **contents** of the extracted folder to your repository. On GitHub, you should see `index.html`, `styles.css`, `assets/` and `js/` on the repository's first page. Include the supplied `.nojekyll` file if it is visible in your file manager.
-2. Commit the files to the branch you want to publish, typically `main`.
-3. In the repository, open **Settings → Pages**. Under **Build and deployment** choose **Deploy from a branch**, select that branch and **/(root)**, then save.
-4. When GitHub finishes deploying, open the site link on the Pages settings screen. Check that the D8 form opens. The example card and fonts should also work at a project URL such as `https://username.github.io/repository/`.
+### Saving and sharing
 
-If the repository already publishes from **/docs**, put the same files directly in `docs/` so the entry file is `docs/index.html`. The ZIP works with either publishing folder. Only publish files you intend visitors to access. See [GitHub's Pages setup guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+Use the bookmark beside the figure’s name to keep a reading in **Saved**. Bookmarks and preferences stay in the current browser. Local storage can be cleared or unavailable, especially in private browsing or when opening a local file. To keep a separate record, copy the notation, print the reading or save a card.
 
-## Following a reading
-
-- **Reading** pairs the Judgment with the moving lines, the resulting figure's Judgment, the Great Image, and a question for reflection. Other lines are available in a disclosure. For 1 and 2 the additional passage appears with the active lines when all six move. Choose Bilingual, English or Chinese for the classic passages. The interface and reflection prompts are in English.
-- **Structure** shows the code, decimal value, roles, domains, correctness, related pairs, trigrams and emblems. Select the output format before copying. D8 order and traditional trigram sequence are labeled separately.
-- **Derived** lists the target when there are changes, opposite, inverse, and twelve nuclear results.
-- **Sequences** lists the Cycle, Flower and Story. Select any derived figure to open a static reading. Browser Back returns to the earlier figure and detail panel.
-
-**Guide** and the information buttons explain terminology and cite sources. The layout adapts to screen width. Roles are always available in Structure and on individual lines. The old `?roles=off` and `?roles=big` settings are no longer needed and are ignored.
+On the web, the link button copies a URL that reopens the reading. When you run the calculator from disk, the copy button gives you a code to paste into **Notation**. A link ending in `#53.2` means hexagram 53 with line 2 moving. A link ending in `#d8-24784744` preserves the eight die faces as well. Different rolls can produce the same reading.
 
 ### Share a 4:3 card
 
-Select **Share card** beside the displayed figure. If you edited the form, first press **View hexagram**. The image uses the last reading you opened or calculated. You can also export the worked example.
+Select **Share card** beside the figure. If you’ve edited the form, choose **View hexagram** first. The preview always uses the displayed reading.
 
-All three PNG layouts have a 4:3 aspect ratio. The header includes the primary figure, any resulting figure, names, themes, trigrams, moving lines, 6–9 values, binary and decimal notation, and a compact King Wen reference. For example, 53.2 means 53 with line 2 moving. A D8 cast retains the actual two or eight rolls. A number or notation lookup never invents a roll history.
+| Layout | PNG size | Contents |
+| --- | ---: | --- |
+| **Draw details** | 2400 × 1800 | Line roles, domains, polarity, correctness, holding and corresponding pairs, trigram windows, emblems, opposite, inverse, nuclear results and sequences. |
+| **Reading** | 2400 × 1800 | The Judgment, moving lines, any applicable all-nines or all-sixes passage, resulting Judgment and Great Image. |
+| **Combined** | 3600 × 2700 | Calculations on the left, the reading on the right and sequences across the bottom. |
 
-| Layout | Included below the diagrams |
-| --- | --- |
-| Draw details | Line roles, domains, polarity, correctness, holding and corresponding pairs, trigram windows, emblems, opposite, inverse, twelve nuclear results, Cycle, Flower and Story. Read windows, emblems and Flower petals from the bottom up, left to right. |
-| Reading | Judgment, moving lines, any applicable all-nines or all-sixes passage, resulting Judgment and Great Image. Select bilingual, English or Chinese. Modern reading aids appear when space permits. An unchanging Chinese reading includes all six line texts for reference. |
-| Combined | Draw details on the left, the reading on the right, and sequences across the bottom. Select bilingual, English or Chinese. Longer readings use smaller type to fit every relevant passage. |
+All three layouts include the diagrams, names, themes, trigrams, movement, line values, binary and decimal notation, and King Wen reference. Dice readings also include the recorded rolls. Read the trigram windows, emblems and Flower petals from left to right, starting at the bottom of the figure.
 
-**Combined** exports at 3600 × 2700 pixels to preserve detail when enlarged. **Draw details** and **Reading** each export at 2400 × 1800. When sharing a dense bilingual reading, send the original PNG so the recipient can zoom in.
+**Reading** and **Combined** support all three language settings. The type adjusts to fit the passages. Modern reading aids appear when space permits. An unchanging Chinese reading includes all six line texts for reference.
 
-Select the preview to inspect the full-size image in a new tab. Choose **Download PNG**, **Share PNG** on devices that support file sharing, or **Copy PNG** in browsers with image clipboard support. The app renders the card locally without sending a reading to a server. A recipient can view the PNG independently of the calculator. Opening the preview never sends a card.
+For an example with all six lines moving, paste `55388388` into **Lower**. This gives **51, Thunder**, changing to **57, Wind**. Choose **Combined** and **Bilingual**, then select the preview to inspect the full-size image.
 
-### Reproducible readings
+The browser creates the image locally. Choose **Download PNG**, or use **Share PNG** or **Copy PNG** where supported. Sending the full-resolution image lets the recipient zoom in on longer readings.
 
-The URL fragment contains only a number and optional line positions, or the actual D8 digits. Examples include `#53`, `#53.2`, `#3.12`, `#d8-24` and `#d8-24784744`. A hosted link does not change who has access to the host. Bookmarks keep the D8 rolls for a dice reading, including rolls that yield no movement. Reconstructing D8 rolls from a number or notation cannot identify the physical rolls. The D8 panel therefore shows one equivalent set and labels it accordingly.
+## How the dice work
 
-## Method
-
-### Binary order and D8
-
-Each trigram has three bits, written **bottom to top**, with yang (solid) = 1 and yin (broken) = 0. The bottom line is the most significant bit. The lower trigram comes first. Add one to the binary value of a trigram to find its D8 face. This is the original calculator's design choice. The Eighth Wing uses a different order (Hacker, pp. 37, 104).
+Each trigram has three bits, written bottom to top. Yang is 1 and yin is 0. The bottom line is the most significant bit, and the lower trigram comes first. The D8 face is the binary value of the trigram plus one. The Eighth Wing uses a different sequence (Hacker, pp. 37, 104).
 
 | D8 | Bits | Trigram | Eighth Wing |
 | ---: | :---: | --- | ---: |
@@ -82,11 +83,15 @@ Independent uniform trigram rolls give each six-bit pattern a probability of 1/6
 | Static yin | 8 | 1–7 | 7/16 | 7 |
 | Moving yang | 9 | 1–3 | 3/16 | 3 |
 
-Random cast uses eight browser-generated random bytes. Each byte has exactly 32 values per die face under reduction modulo eight.
+For example, moving yin requires both a yin line and a roll of 8. Its probability is ½ × ⅛ = 1/16. These probabilities apply when you roll for all six lines.
+
+**Random cast** uses eight independent random bytes from the browser. Taking each byte modulo eight and adding one gives exactly 32 possible byte values per die face.
+
+When you switch from a number or notation lookup to **D8 Dice**, the calculator shows one equivalent set of rolls. The last column above gives the representative face for each line value. The reading alone cannot tell you which faces were rolled.
 
 ### Notation
 
-These all represent 3, Sprouting, with lines 1 and 2 moving. Spaces, commas and optional trigram separators aid readability. In starred formats the star follows the moving token. Traditional and simplified Chinese characters work. Strength words are case sensitive.
+The following codes all represent **3, Sprouting, with lines 1 and 2 moving**. The first symbol represents the bottom line. In starred formats, an asterisk follows each moving line. A dash can separate the trigrams. You can also use spaces and commas.
 
 | Format | Example |
 | --- | --- |
@@ -97,13 +102,24 @@ These all represent 3, Sprouting, with lines 1 and 2 moving. Spaces, commas and 
 | Strength | `Strong*, Weak*, Weak, Weak, Strong, Weak` |
 | Strength changes | `Strong→Weak, Weak→Strong, Weak, Weak, Strong, Weak` |
 
-The static output choices for binary, Hanzi and Unicode intentionally omit moving information. The reading itself is unchanged. Parsing rejects extra characters, misplaced stars, mixtures of formats and incomplete codes.
+Use a single format for all six lines. Both traditional and simplified Chinese characters work. Strength words are case sensitive. Static output formats omit the moving marks from the copied code and leave the displayed reading unchanged.
 
-### Structure and derivations
+## Structure and line relationships
 
-The six positions have roles, and each pair of positions has a domain (Earth, Man, Heaven). Yang fits odd positions, yin fits even ones. Thus all positions are correct in 63 and none in 64. Opposite adjacent lines hold together. Opposite lines at 1–4, 2–5 and 3–6 correspond. The five adjacent pairs each make one of four emblems. Four three-line windows span 1–3, 2–4, 3–5 and 4–6. The two inner windows are nuclear trigrams. See Hacker, pp. 12–14, 33 and 75–77.
+Each of the six positions has a role. Lines 1–2 belong to Earth, 3–4 to Man and 5–6 to Heaven. A line is *correct* when yang occupies an odd position or yin an even one. All positions are correct in 63 and none in 64. Correctness refers to the fit between line and position, independently of the advice in the text.
 
-A target changes just the moving positions. An opposite switches all six lines. An inverse reverses their order. For nuclear results, copy the source positions from left to right. Repeat the same pattern on its own output for double and triple variants.
+- Adjacent lines of opposite polarity **hold together**.
+- Lines in the same position in their respective trigrams **correspond** when their polarities differ. The pairs are 1–4, 2–5 and 3–6.
+- The five adjacent pairs each form one of four two-line figures, or **emblems**.
+- The four **trigram windows** span lines 1–3, 2–4, 3–5 and 4–6. The two inner windows are the nuclear trigrams.
+
+See Hacker, pp. 12–14, 33 and 75–77.
+
+## Derived hexagrams
+
+The **target** changes exactly the moving lines. The **opposite** switches all six lines. The **inverse** turns the figure upside down. Only the target depends on which lines move.
+
+A nuclear operation takes two groups of three lines from the primary figure. For instance, the primary nuclear of 25 is 53. Use lines 2, 3 and 4 for the lower trigram and lines 3, 4 and 5 for the upper (Hacker, p. 76). A double or triple operation repeats the same pattern on each successive result.
 
 | Nuclear operation | Lower | Upper | Applications shown | Result on 26 after one application |
 | --- | --- | --- | --- | ---: |
@@ -113,87 +129,80 @@ A target changes just the moving positions. An opposite switches all six lines. 
 | Fourth | 123 | 345 | 1, 2, 3 | 34 |
 | Fifth | 234 | 456 | 1, 2, 3 | 41 |
 
-Double primary nuclear results fall into 1, 2, 63 or 64. The first two are fixed points and the latter pair alternate. The other nuclear patterns have different limiting sets. Hacker, ch. 6, discusses the patterns and the classification by double primary nuclear.
+Applying the primary nuclear operation twice always gives 1, 2, 63 or 64. Repeating it leaves 1 and 2 unchanged and alternates between 63 and 64. Hacker uses these four outcomes to classify the hexagrams in chapter 6.
 
-- **Cycle** moves line 6 to the bottom and shifts all others up. Stop before the first repeated figure. The period is 1, 2, 3 or 6.
-- **Flower** changes each line separately. Changing yin to yang gives an antecedent, changing yang to yin gives a consequent.
-- **Story** changes line 1, then 2, through 6, then repeats that order. The twelve changes reach the opposite halfway through and return to the original. See Hacker, pp. 93–98.
+### Sequences
 
-### Calculation changes from the supplied version
+| Sequence | Rule | Example |
+| --- | --- | --- |
+| **Cycle** | Move the top line to the bottom and shift the others up. The figure returns after 1, 2, 3 or 6 rotations. | 24 → 7 → 15 → 16 → 8 → 23 → 24 |
+| **Flower** | Change each line separately. Changing yin to yang gives an antecedent (+), and changing yang to yin gives a consequent (−). | The five antecedents of 7 are 19, 46, 40, 29 and 4. Its sole consequent is 2. |
+| **Story** | Change one line per step, from 1 to 6, then repeat. Step 6 reaches the opposite and step 12 returns to the starting figure. | The Story of 7 begins 7 → 19 → 24 and reaches 13 halfway through. |
 
-The old source already stored the bottom line at index zero. Two helpers reversed this convention a second time. This edition follows the documented order and the book's examples.
+See Hacker, pp. 93–98.
 
-| Check | Supplied code | This edition | Handbook |
-| --- | --- | --- | --- |
-| Primary nuclear of 25 | 54 | 53 | p. 76 |
-| Sole consequent of 7 | 29 | 2 | pp. 94–96 |
-| First change in the Story of 7 | 4 | 19 | p. 97 |
+## Run locally
 
-Removing the extra reversal affects all five nuclear families, including some repeated operations. Flower has the same six neighbors but the line-to-petal classification has been corrected. Story now begins at the bottom. These are independent of the D8 distribution and the moving-line target calculation.
+Open the repository’s local `index.html` file in a modern browser. Keep `styles.css`, `assets/` and `js/` beside it. The calculator, texts, fonts and card renderer work offline. Only links to external references need a connection.
 
-## Code and checks
+To use a local web server, run `python3 -m http.server 8000` in the repository root and open [localhost:8000](http://localhost:8000/). The site consists of static files with relative paths and requires no build step.
 
-The downloadable ZIP has the app at its root. The development checkout keeps it under `dist/` and packages it with `python3 tools/package.py ../I-Ching-Calculator.zip`. The browser scripts load in order with `defer`. There are no runtime packages.
+## Development
 
-| App file | Responsibility |
+| Files | Responsibility |
 | --- | --- |
-| index.html, styles.css, assets/ | Controls, responsive layout, local typefaces, illustration and print styles |
-| js/iching-core.js | Pure Trigram and Hexagram classes, theme and position metadata, parsing and calculations |
-| js/readings.js | Number and roll validation, reversible reading identifiers |
-| js/zhouyi.js, js/legge.js | Chinese and English source texts with provenance |
-| js/images.js, js/reflections.js | New plain-English Great Images and modern questions |
-| js/guide.js, js/views.js | Help text and markup generated from validated readings |
-| js/card.js, js/card-passages.js | Canvas layout, PNG encoding and fitting complete passages in one or two columns |
-| assets/mountains.css | The shared, inline WebP keeps the canvas exportable from a local file |
-| js/app.js | Input handling, tab and dialog behavior, navigation and browser storage |
+| [`js/iching-core.js`](js/iching-core.js) | Trigram and hexagram classes, theme and position metadata, parsing and calculations |
+| [`js/readings.js`](js/readings.js) | Input validation and reading identifiers |
+| [`js/zhouyi.js`](js/zhouyi.js), [`js/legge.js`](js/legge.js) | Chinese and English texts with source notes |
+| [`js/images.js`](js/images.js), [`js/reflections.js`](js/reflections.js) | Plain-English renderings of the Great Images and reflection questions |
+| [`js/guide.js`](js/guide.js), [`js/views.js`](js/views.js) | In-app guide and displays generated from readings |
+| [`js/card.js`](js/card.js), [`js/card-passages.js`](js/card-passages.js) | Canvas layout, text fitting and PNG export |
+| [`js/app.js`](js/app.js) | Controls, navigation, sharing and browser storage |
+| [`styles.css`](styles.css), [`assets/`](assets/) | Responsive and print styles, fonts and the ink-wash illustration |
+
+The following examples work in the browser console with the calculator open.
 
 ```js
-const h = Hexagram.fromNumber(53, [2]);
-h.render('binary', {trigramSeparator: '-'}); // "00*1-011"
-h.target().number;                         // 57
-Hexagram.parse('968-878').movingLineNumbers; // [1, 2]
-new Hexagram(new Trigram(2), new Trigram(4), [7,8,4,7,4,4]).number; // 53
+const reading53 = Hexagram.fromNumber(53, [2]);
+reading53.render('binary', {trigramSeparator: '-'}); // "00*1-011"
+reading53.target().number;                          // 57
+Hexagram.parse('968-878').movingLineNumbers;         // [1, 2]
+
+const cast = new Hexagram(new Trigram(2), new Trigram(4), [7, 8, 4, 7, 4, 4]);
+cast.number;             // 53
+cast.movingLineNumbers;  // [2]
 ```
 
-Line arrays are zero-based, bottom first. Public position arguments are one-based. A raw construction without draws is static. Use `movingLineNumbers` for any figure. The original `movingLines` boolean mask and `target()` require draws. The number and notation constructors provide equivalent draws. All structural operations return fresh figures except for the original at the beginning or end of sequences.
+Line arrays start at index 0, with the bottom line first. Public line positions run from 1 to 6. A hexagram constructed without line rolls is static. The `movingLineNumbers` getter works for every figure. The boolean mask `movingLines` and the method `target()` require line rolls, which the number and notation constructors supply automatically.
 
-Run the dependency-free tests with Node 18 or newer from this directory.
+### Tests
+
+Run the dependency-free test suite from the repository root with Node.js 18 or later.
 
 ```sh
 node --test tests/*.cjs
-# Optional comparison with a trusted, unmodified copy of the original project
-node tests/core.cjs ../hexagram_calculator/js/iching-core.js
 ```
 
-Tests cover all 64 figures × 64 masks of moving lines, all input and output formats, D8 frequencies, relationships, Hacker's examples, every rendered result category, and alignment of 384 line positions in each language. The optional comparison runs the original code and explicitly accounts for the documented corrections.
+The tests cover all 4,096 combinations of hexagrams and moving lines, notation round trips, D8 probabilities, relationships, Hacker’s worked examples and the alignment of all 384 line positions in each language.
 
-## Texts, attribution and license
-
-- Based on the [original calculator](https://thiagovscoelho.github.io/hexagram_calculator/). The public-domain dedication for the program is in LICENSE (CC0 1.0).
-- Edward A. Hacker, *The I Ching Handbook*. The English names, eight groups of eight (pp. 68–72), roles, line relationships, nuclear patterns, Flower, Story and other terminology follow the original calculator's use of Hacker. The book itself is not included.
-- The received *Zhouyi* judgments, line statements and special passages, with the Great Images from the *Xiang* commentary. The Chinese reading text uses traditional script, normalized punctuation and selected variants. Compare [Project Gutenberg](https://www.gutenberg.org/ebooks/25501) and [Chinese Wikisource](https://zh.wikisource.org/zh-hant/周易). See the notes in zhouyi.js.
-- James Legge, [*The Yî King*](https://archive.org/details/sacredbooksofchi16conf), *Sacred Books of the East*, XVI, Oxford, 1882, pp. 57–210 and Appendix II. The public-domain translation is transcribed with typographical normalization and a few balanced parentheses, documented in legge.js. Readings link to the scanned pages. Legge's romanization differs from the modern pinyin titles.
-- “In plain English” is a new free rendering of the Great Image. “For reflection” contains modern questions. Neither is part of Legge's translation.
-- The ink-wash banner was generated for this edition. DM Sans, Cormorant Garamond and Noto font files, including subsets, carry their respective SIL Open Font License notices under assets/fonts.
-
-
-### Optional interaction checks
-
-The downloadable package includes an extra DOM smoke test. It exercises the form, invalid entries, all 64 lookups, movement, navigation, D8 and notation, browser-local bookmarks, the directory, guide and display settings. Run it separately if you would like to test changes to the controls. Only this optional test uses jsdom. The calculator and the main suite remain dependency-free.
+For optional interface tests, run the following commands from the repository root.
 
 ```sh
 cd tests/ui
-npm install --no-save --no-package-lock --ignore-scripts jsdom@26
-node check.cjs
-```
-
-For browser checks, run these commands from the same **tests/ui** directory. The setup downloads Chromium. If you already have a Chromium executable, skip the browser download and set the environment variable `CHROMIUM_PATH` to its full path.
-
-```sh
 npm install --no-save --no-package-lock jsdom@26 playwright
+node check.cjs
 npx playwright install chromium
 node offline.cjs
 node card.cjs
 ```
 
-The browser tests open the local **index.html** file in Chromium with network access disabled. They check emulated viewports from 320 to 1920 CSS pixels wide, enlarged tab labels, all four reading panels, touch and keyboard input, validation, browser history, bookmarks and dialogs. The card test downloads all three layouts and reads the PNG headers to verify their dimensions. For visual changes, also inspect the banner, diagrams, long titles, exported cards and print preview.
+The DOM tests exercise all 64 lookups, form validation, navigation and saved readings. The Chromium tests run with networking disabled. They check phone, tablet and desktop layouts, touch and keyboard input, dialogs and the dimensions of all three card layouts. To use an existing Chromium installation, set `CHROMIUM_PATH` to its executable and skip the browser installation step.
+
+## Texts, sources and license
+
+- **Edward A. Hacker, *The I Ching Handbook*.** The calculator draws on Hacker for the English hexagram names, eight groups of eight themes (pp. 68–72), line roles, relationships, nuclear patterns, Flower and Story.
+- **Chinese text.** The Judgments, line statements and two special passages come from the received *Zhouyi*. The Great Images come from the *Xiang* commentary. The text uses traditional characters, editorial punctuation and selected variants. Compare [Project Gutenberg](https://www.gutenberg.org/ebooks/25501) and [Chinese Wikisource](https://zh.wikisource.org/zh-hant/周易).
+- **James Legge, [*The Yî King*](https://archive.org/details/sacredbooksofchi16conf).** *Sacred Books of the East*, vol. XVI, Oxford, 1882, pp. 57–210 and Appendix II. The app links to scanned pages of this public-domain translation. Legge’s spellings differ from modern pinyin. The transcription notes in [`legge.js`](js/legge.js) document typographical normalization and balanced parentheses.
+- **Reading aids.** “In plain English” offers modern free renderings of the Great Images. “For reflection” presents questions written for the calculator.
+- **Artwork and fonts.** The ink-wash illustration was generated for the calculator. [DM Sans](assets/fonts/dm-sans-OFL.txt), [Cormorant Garamond](assets/fonts/cormorant-garamond-OFL.txt) and [Noto](assets/fonts/Noto-OFL.txt) are distributed under the SIL Open Font License.
+- **Code.** The program is dedicated to the public domain under [CC0 1.0 Universal](LICENSE).
