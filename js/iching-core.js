@@ -1,4 +1,11 @@
-/* ========== Core I Ching logic ========= */
+/**
+ * I Ching calculator, independent of the DOM. In a classic browser script,
+ * Trigram and Hexagram are globals. All sequences run from bottom to top.
+ * Line n occupies array index n - 1, including in the nuclear patterns.
+ * For numeric conversion the bottom line is the most significant bit.
+ *
+ * Page numbers below refer to Edward A. Hacker, The I Ching Handbook.
+ */
 class Trigram {
   static _data = {
     1: { binary: '000', name: 'Earth',    glyph: '☷', sequence: '2' },
@@ -19,38 +26,27 @@ class Trigram {
     this._info = Trigram._data[index];
   }
 
-  get binaryRepresentation() {
-    return this._info.binary;
-  }
-  get decimalBinaryValue() {
-    return parseInt(this._info.binary, 2);
-  }
-  get name() {
-    return this._info.name;
-  }
-  get glyph() {
-    return this._info.glyph;
-  }
-  get sequence() {
-    return this._info.sequence;
+  get index() { return this._index; } // D8 face, distinct from sequence
+  get binaryRepresentation() { return this._info.binary; }
+  get decimalBinaryValue() { return this.index - 1; }
+  get name() { return this._info.name; }
+  get glyph() { return this._info.glyph; }
+  get sequence() { return this._info.sequence; } // Eighth Wing order
+
+  static fromBinary(bits) {
+    if (typeof bits !== 'string' || !/^[01]{3}$/.test(bits)) {
+      throw new RangeError('A trigram requires three binary digits.');
+    }
+    return new Trigram(parseInt(bits, 2) + 1);
   }
 
-  opposite() {
-    const flipped = this.binaryRepresentation.replace(/[01]/g, (b) => (b === '0' ? '1' : '0'));
-    const newIndex = parseInt(flipped, 2) + 1;
-    return new Trigram(newIndex);
-  }
-
-  inverse() {
-    const reversed = this.binaryRepresentation.split('').reverse().join('');
-    const newIndex = parseInt(reversed, 2) + 1;
-    return new Trigram(newIndex);
-  }
+  opposite() { return new Trigram(9 - this.index); }
+  inverse() { return Trigram.fromBinary([...this.binaryRepresentation].reverse().join('')); }
 }
 
-/* ----------- 64 hexagrams lookup table ----------- */
 class Hexagram {
-  
+
+  // Keys are lower,upper D8 faces. Entries follow King Wen order.
   static _data = {
     '8,8': { textualNumber: '01', name: 'Heaven', glyph: '䷀' },
     '1,1': { textualNumber: '02', name: 'Earth', glyph: '䷁' },
@@ -117,8 +113,28 @@ class Hexagram {
     '6,3': { textualNumber: '63', name: 'Already Across the River', glyph: '䷾' },
     '3,6': { textualNumber: '64', name: 'Not Yet Across the River', glyph: '䷿' }
   };
-  
-  /* ----------- Line roles & domains (1 = bottom … 6 = top) ----------- */
+
+  // Build a reverse index from the same table so the two input methods agree.
+  static _byNumber = new Map(Object.entries(Hexagram._data).map(([pair, entry]) =>
+    [Number(entry.textualNumber), pair.split(',').map(Number)]
+  ));
+
+  // Eight thematic groups (p. 68).
+  static _themes = (() => {
+    const themes = new Map();
+    const add = (name, numbers) => numbers.forEach(n => themes.set(n, name));
+    add('Groups',                    [7, 8, 13, 31, 32, 37, 45, 48]);
+    add('Relationships',             [3, 4, 6, 21, 38, 49, 54, 56]);
+    add('Small Advancing',           [10, 18, 23, 33, 36, 44, 47, 62]);
+    add('Big Advancing',             [24, 35, 40, 42, 43, 46, 51, 53]);
+    add('Obstacles & Limitations',   [5, 9, 26, 27, 29, 39, 41, 60]);
+    add('Big in Power',              [14, 16, 17, 19, 20, 28, 34, 55]);
+    add('Proper Conduct',            [15, 25, 30, 52, 57, 58, 59, 61]);
+    add('Cosmic & Social',           [1, 2, 11, 12, 22, 50, 63, 64]);
+    return themes;
+  })();
+
+  // Positions and their customary associations (p. 12).
   static _lineInfo = Object.freeze({
     1: { role: 'Common-man',         domain: 'Earth'  },
     2: { role: 'The Great Official', domain: 'Earth'  },
@@ -128,23 +144,8 @@ class Hexagram {
     6: { role: 'The Sage',           domain: 'Heaven' }
   });
 
-  /** Get the role/domain metadata for a specific 1-based line number. */
-  static lineInfo(lineNo) {
-    if (!Number.isInteger(lineNo) || lineNo < 1 || lineNo > 6) {
-      throw new RangeError('Line number must be 1..6');
-    }
-    return Hexagram._lineInfo[lineNo];
-  }
-
-  /** Instance helpers (convenient when you already have a hexagram). */
-  lineRole(lineNo)   { return Hexagram.lineInfo(lineNo).role; }
-  lineDomain(lineNo) { return Hexagram.lineInfo(lineNo).domain; }
-
-  /** Arrays bottom→top, aligned with this.lines */
-  get lineRoles()   { return [1,2,3,4,5,6].map(n => Hexagram._lineInfo[n].role); }
-  get lineDomains() { return [1,2,3,4,5,6].map(n => Hexagram._lineInfo[n].domain); }
-
-  /* ----------- Emblems (adjacent-line digrams) ----------- */
+  // Hacker (p. 33) names mixed pairs by their bottom line. The glyphs
+  // match the visible pattern even where Unicode uses a different name.
   static _EMBLEMS = Object.freeze({
     '11': { glyph: '⚌', name: 'Great Yang (Old Yang)' },
     '10': { glyph: '⚍', name: 'Little Yang (Young Yang)' },
@@ -152,537 +153,276 @@ class Hexagram {
     '01': { glyph: '⚎', name: 'Little Yin (Young Yin)' }
   });
 
-  static _emblemFromBits(b1, b2) {
-    const key = '' + b1 + b2;         // e.g. '10'
-    const e = Hexagram._EMBLEMS[key];
-    if (!e) throw new Error(`Invalid emblem bits: ${key}`);
-    // include binary so callers can compare quickly
-    return { binary: key, glyph: e.glyph, name: e.name };
-  }
-
-  /**
-   * Emblem for lines (i, i+1) where i = 1..5 (1 = bottom line).
-   * Returns { pair:[i,i+1], from:{binary,glyph,name}, to?:{...}, changed?:boolean }.
-   * If kinetic info exists (this.draws set), includes the target emblem (“moving toward …”).
-   */
-  emblemAt(i) {
-    if (!Number.isInteger(i) || i < 1 || i > 5) {
-      throw new RangeError('emblemAt(i): i must be 1..5');
-    }
-    const bits = this.lines; // bottom→top: [l1..l6] as 0/1
-    const from = Hexagram._emblemFromBits(bits[i - 1], bits[i]);
-    const out = { pair: [i, i + 1], from };
-
-    if (this.draws) {
-      const tgtBits = this.target().lines;
-      const to = Hexagram._emblemFromBits(tgtBits[i - 1], tgtBits[i]);
-      out.to = to;
-      out.changed = (from.binary !== to.binary);
-    }
-    return out;
-  }
-
-  /**
-   * All five emblems, from (1,2) through (5,6).
-   * Each item: { pair:[i,i+1], from:{binary,glyph,name}, [to], [changed] }
-   */
-  emblems() {
-    const bits = this.lines;
-    const haveTarget = !!this.draws;
-    const tgtBits = haveTarget ? this.target().lines : null;
-
-    const res = [];
-    for (let i = 1; i <= 5; i++) {
-      const from = Hexagram._emblemFromBits(bits[i - 1], bits[i]);
-      const item = { pair: [i, i + 1], from };
-      if (haveTarget) {
-        const to = Hexagram._emblemFromBits(tgtBits[i - 1], tgtBits[i]);
-        item.to = to;
-        item.changed = (from.binary !== to.binary);
-      }
-      res.push(item);
-    }
-    return res;
-  }
-
-  /** Convenience: render the five emblems as strings. format='glyph'|'binary'|'name' */
-  renderEmblems(format = 'glyph', { separator = ' | ', arrow = ' → ' } = {}) {
-    const pick = (e) => (format === 'binary' ? e.binary : format === 'name' ? e.name : e.glyph);
-    return this.emblems().map((em) => {
-      if (em.to) return `${pick(em.from)}${arrow}${pick(em.to)}`;
-      return pick(em.from);
-    }).join(separator);
-  }
-  
-  /* ----------- Notation formatting & parsing (bottom→top = lines 1..6) ----------- */
-
-  // State index order: 0=Static Yang, 1=Moving Yang, 2=Static Yin, 3=Moving Yin
-  static _FORMAT_DEFS = Object.freeze({
-    binary: {
-      encode: ['1', '1*', '0', '0*'],
-      // token is like "1", "1*", "0", "0*"
-      decodeToken(tok) {
-        if (tok === '1' || tok === '1*') return { bit: 1, moving: tok.length === 2 };
-        if (tok === '0' || tok === '0*') return { bit: 0, moving: tok.length === 2 };
-        throw new Error(`Invalid binary token: ${tok}`);
-      },
-      contiguous: true
-    },
-    glyph: {
-      encode: ['⚊', '⚊*', '⚋', '⚋*'],
-      decodeToken(tok) {
-        if (tok === '⚊' || tok === '⚊*') return { bit: 1, moving: tok.length === 2 };
-        if (tok === '⚋' || tok === '⚋*') return { bit: 0, moving: tok.length === 2 };
-        throw new Error(`Invalid glyph token: ${tok}`);
-      },
-      contiguous: true
-    },
-    '9876': {
-      encode: ['7', '9', '8', '6'],          // 7=yang, 9=moving yang, 8=yin, 6=moving yin
-      decodeToken(tok) {
-        if (tok === '7') return { bit: 1, moving: false };
-        if (tok === '9') return { bit: 1, moving: true  };
-        if (tok === '8') return { bit: 0, moving: false };
-        if (tok === '6') return { bit: 0, moving: true  };
-        throw new Error(`Invalid 9876 token: ${tok}`);
-      },
-      contiguous: true
-    },
-    hanzi: {
-      encode: ['阳', '阳*', '阴', '阴*'],
-      decodeToken(tok) {
-        if (tok === '阳' || tok === '阳*') return { bit: 1, moving: tok.length === 2 };
-        if (tok === '阴' || tok === '阴*') return { bit: 0, moving: tok.length === 2 };
-        throw new Error(`Invalid hanzi token: ${tok}`);
-      },
-      contiguous: true
-    },
-    shortStrength: {
-      encode: ['Strong', 'Strong*', 'Weak', 'Weak*'],
-      decodeToken(tok) {
-        if (tok === 'Strong' || tok === 'Strong*') return { bit: 1, moving: tok.endsWith('*') };
-        if (tok === 'Weak'   || tok === 'Weak*')   return { bit: 0, moving: tok.endsWith('*') };
-        throw new Error(`Invalid shortStrength token: ${tok}`);
-      },
-      // allows contiguous like "Strong*WeakWeakStrong..."
-      pattern: /(Strong\*?|Weak\*?)/g,
-      contiguous: true
-    },
-    longStrength: {
-      encode: ['Strong', 'Strong→Weak', 'Weak', 'Weak→Strong'],
-      decodeToken(tok) {
-        if (tok === 'Strong')          return { bit: 1, moving: false };
-        if (tok === 'Strong→Weak')     return { bit: 1, moving: true  };
-        if (tok === 'Weak')            return { bit: 0, moving: false };
-        if (tok === 'Weak→Strong')     return { bit: 0, moving: true  };
-        throw new Error(`Invalid longStrength token: ${tok}`);
-      },
-      pattern: /(Strong→Weak|Weak→Strong|Strong|Weak)/g,
-      contiguous: true
-    }
-  });
-
-  /** Utility: from (bit,moving) → 0..3 state index in StaticYang,MovingYang,StaticYin,MovingYin order */
-  static _stateIndex(bit, moving) { return bit === 1 ? (moving ? 1 : 0) : (moving ? 3 : 2); }
-
-  /** Utility: build draws array from bits & moving flags (canonical values: 4/7 static, 3/8 moving) */
-  static _drawFor(bit, moving) {
-    if (bit === 1) return moving ? 3 : 4; // yang: moving→3, static→4
-    return moving ? 8 : 7;                // yin : moving→8, static→7
-  }
-
-  /**
-   * Create a new Hexagram with the same trigrams but with moving lines set by a boolean mask.
-   * @param {boolean[]} mask six booleans (index 0=bottom line)
-   */
-  withKinetics(mask) {
-    if (!Array.isArray(mask) || mask.length !== 6 || !mask.every(v => typeof v === 'boolean')) {
-      throw new RangeError('withKinetics(mask): mask must be an array of 6 booleans');
-    }
-    const bits = this.lines; // [0/1 x6]
-    const draws = bits.map((b, i) => Hexagram._drawFor(b, mask[i]));
-    return Hexagram.combine(this.lowerTrigram, this.upperTrigram, draws);
-  }
-
-  /**
-   * Render this hexagram in a given format.
-   * @param {'binary'|'glyph'|'9876'|'hanzi'|'shortStrength'|'longStrength'} format
-   * @param {{separator?: string, trigramSeparator?: string, movingMask?: boolean[]}} opts
-   */
-  render(format = 'binary', opts = {}) {
-    const def = Hexagram._FORMAT_DEFS[format];
-    if (!def) throw new Error(`Unknown format: ${format}`);
-
-    const { separator = '', trigramSeparator = '', movingMask = null } = opts;
-    const bits = this.lines; // bottom→top
-    const moves = movingMask
-      ? movingMask
-      : (this.draws ? this.movingLines : [false, false, false, false, false, false]);
-
-    const tokens = bits.map((bit, i) => {
-      const idx = Hexagram._stateIndex(bit, !!moves[i]);
-      return def.encode[idx];
-    });
-
-    if (trigramSeparator) tokens.splice(3, 0, trigramSeparator);
-    return separator ? tokens.join(separator) : tokens.join('');
-  }
-
-  /**
-   * Parse a string into a Hexagram. If moving info not present, lines are assumed static.
-   * Returns a Hexagram with canonical draws set to reflect moving/static states.
-   * @param {string} input
-   * @param {{format?: 'auto'|'binary'|'glyph'|'9876'|'hanzi'|'shortStrength'|'longStrength'}} opts
-   */
-  static parse(input, opts = {}) {
-    const format = (opts.format || 'auto');
-    const trimmed = String(input).trim();
-
-    // Auto-detect simple cases
-    const resolvedFmt = format === 'auto' ? (() => {
-      if (/^[01*\s,._\-–—/|\\]+$/.test(trimmed)) return 'binary';
-      if (/^[6789\s,._\-–—/|\\]+$/.test(trimmed)) return '9876';
-      if (/[⚊⚋]/.test(trimmed))                  return 'glyph';
-      if (/[阴阳]/.test(trimmed))                 return 'hanzi';
-      if (/Strong→Weak|Weak→Strong/.test(trimmed))return 'longStrength';
-      if (/Strong|Weak/.test(trimmed))            return 'shortStrength';
-      throw new Error('Unable to auto-detect format.');
-    })() : format;
-
-    const def = Hexagram._FORMAT_DEFS[resolvedFmt];
-    if (!def) throw new Error(`Unknown format: ${resolvedFmt}`);
-
-    // Tokenize:
-    let tokens = [];
-    if (def.contiguous) {
-      if (def.pattern) {
-        tokens = (trimmed.match(def.pattern) || []);
-      } else if (resolvedFmt === '9876') {
-        tokens = trimmed.replace(/[^\d]/g, '').split('');
-      } else if (resolvedFmt === 'glyph') {
-        // collect glyphs, allow optional trailing * and ignore separators
-        tokens = [];
-        for (let i = 0; i < trimmed.length; i++) {
-          const ch = trimmed[i];
-          if (ch === '⚊' || ch === '⚋') {
-            let tok = ch;
-            if (trimmed[i + 1] === '*') { tok += '*'; i++; }
-            tokens.push(tok);
-          } // else ignore separators
-        }
-      } else if (resolvedFmt === 'hanzi') {
-        tokens = [];
-        for (let i = 0; i < trimmed.length; i++) {
-          const ch = trimmed[i];
-          if (ch === '阳' || ch === '阴') {
-            let tok = ch;
-            if (trimmed[i + 1] === '*') { tok += '*'; i++; }
-            tokens.push(tok);
-          }
-        }
-      } else if (resolvedFmt === 'binary') {
-        tokens = [];
-        for (let i = 0; i < trimmed.length; i++) {
-          const ch = trimmed[i];
-          if (ch === '0' || ch === '1') {
-            let tok = ch;
-            if (trimmed[i + 1] === '*') { tok += '*'; i++; }
-            tokens.push(tok);
-          } // else ignore separators
-        }
-      }
-    }
-
-    // If splitting didn’t find anything, try generic split on separators
-    if (tokens.length === 0) {
-      tokens = trimmed.split(/[,\s|/_\-–—]+/).filter(Boolean);
-    }
-
-    if (tokens.length !== 6) {
-      throw new Error(`Expected 6 line tokens, got ${tokens.length}`);
-    }
-
-    // Decode tokens → bits & moving flags
-    const bits   = new Array(6);
-    const moving = new Array(6);
-    for (let i = 0; i < 6; i++) {
-      const { bit, moving: mv } = def.decodeToken(tokens[i]);
-      bits[i] = bit;
-      moving[i] = !!mv;
-    }
-
-    // Build trigrams & canonical draws
-    const lowerIdx = parseInt(`${bits[0]}${bits[1]}${bits[2]}`, 2) + 1;
-    const upperIdx = parseInt(`${bits[3]}${bits[4]}${bits[5]}`, 2) + 1;
-
-    const draws = bits.map((b, i) => Hexagram._drawFor(b, moving[i]));
-    return Hexagram.combine(new Trigram(lowerIdx), new Trigram(upperIdx), draws);
-  }
-  
-  // End of notation code -------------------------------------------------------------------
-  
   constructor(lowerTrigram, upperTrigram, draws = null) {
     if (!(lowerTrigram instanceof Trigram) || !(upperTrigram instanceof Trigram)) {
-      throw new TypeError('Both arguments must be Trigram instances');
+      throw new TypeError('Both arguments must be Trigram instances.');
     }
     this.lowerTrigram = lowerTrigram;
     this.upperTrigram = upperTrigram;
-    const key = `${lowerTrigram._index},${upperTrigram._index}`;
-    this._info = Hexagram._data[key];
-    if (!this._info) {
-      throw new Error(`Unknown hexagram for trigrams ${key}`);
-    }
+    this._info = Hexagram._data[`${lowerTrigram.index},${upperTrigram.index}`];
     if (draws !== null) this.setDraws(draws);
   }
 
-  setDraws(draws) {
-    if (!Array.isArray(draws) || draws.length !== 6 || !draws.every((d) => Number.isInteger(d) && d >= 1 && d <= 8)) {
-      throw new RangeError('Draws must be an array of six integers from 1 to 8');
-    }
-    this.draws = draws;
+  static combine(lower, upper, draws = null) {
+    return new Hexagram(lower, upper, draws);
   }
 
+  /** Look up a King Wen number, with optional 1-based moving positions.
+   * Like parse(), this supplies representative draws, even when all are static.
+   * @param {number} number 1 to 64
+   * @param {number[]} movingLineNumbers e.g. [1, 5]
+   */
+  static fromNumber(number, movingLineNumbers = []) {
+    const pair = Hexagram._byNumber.get(number);
+    if (!pair) throw new RangeError('Enter a whole number from 1 to 64.');
+    if (!Array.isArray(movingLineNumbers)) throw new TypeError('Expected a list of moving lines.');
+    const mask = Array(6).fill(false);
+    for (const n of movingLineNumbers) {
+      Hexagram.lineInfo(n); // validate before indexing
+      if (mask[n - 1]) throw new RangeError(`Line ${n} was selected twice.`);
+      mask[n - 1] = true;
+    }
+    return new Hexagram(new Trigram(pair[0]), new Trigram(pair[1])).withKinetics(mask);
+  }
+
+  /** Internal constructor shared by all transformations. Derived figures
+   * have no draws. Changes belong to the original reading only. */
+  static _fromLines(bits) {
+    const lower = Trigram.fromBinary(bits.slice(0, 3).join(''));
+    const upper = Trigram.fromBinary(bits.slice(3).join(''));
+    return new Hexagram(lower, upper);
+  }
+
+  get textualNumber() { return this._info.textualNumber; }
+  get number() { return Number(this.textualNumber); }
+  get name() { return this._info.name; }
+  get glyph() { return this._info.glyph; }
+  get themeGroup() { return Hexagram._themes.get(this.number); }
+  get decimalBinaryValue() { return parseInt(this.binaryRepresentation, 2); }
   get binaryRepresentation() {
     return this.lowerTrigram.binaryRepresentation + this.upperTrigram.binaryRepresentation;
   }
-  get decimalBinaryValue() {
-    return parseInt(this.binaryRepresentation, 2);
-  }
-  get textualNumber() {
-    return this._info.textualNumber;
-  }
-  get name() {
-    return this._info.name;
-  }
-  get glyph() {
-    return this._info.glyph;
+  get lines() { return Array.from(this.binaryRepresentation, Number); }
+
+  /** Lower, lower nuclear, upper nuclear, upper (windows beginning at 1…4). */
+  trigrams() {
+    const bits = this.binaryRepresentation;
+    return [this.lowerTrigram, Trigram.fromBinary(bits.slice(1, 4)),
+      Trigram.fromBinary(bits.slice(2, 5)), this.upperTrigram];
   }
 
-  /** @returns {number[]} six bits [line 1 … line 6] where
-   *  index 0 = bottom line, index 5 = top line
-   */
-  get lines() {
-    const lo = this.lowerTrigram.binaryRepresentation; // dataset is bottom→top
-    const up = this.upperTrigram.binaryRepresentation;
-    return [
-      Number(lo[0]), Number(lo[1]), Number(lo[2]),   // lower trigram
-      Number(up[0]), Number(up[1]), Number(up[2])    // upper trigram
-    ];
+  // Real D8 rolls are retained exactly. A code or explicit list of lines
+  // determines the states but cannot recover the original die faces.
+  setDraws(draws) {
+    if (!Array.isArray(draws) || draws.length !== 6 ||
+        ![...draws].every(d => Number.isInteger(d) && d >= 1 && d <= 8)) {
+      throw new RangeError('Enter all six draws as whole numbers from 1 to 8.');
+    }
+    this.draws = [...draws];
   }
 
+  static _drawFor(bit, moving) {
+    if (bit === 1) return moving ? 3 : 4;
+    return moving ? 8 : 7;
+  }
+
+  /** Return a new reading with the requested movement, using canonical draws. */
+  withKinetics(mask) {
+    if (!Array.isArray(mask) || mask.length !== 6 ||
+        ![...mask].every(v => typeof v === 'boolean')) {
+      throw new RangeError('Expected six boolean movement flags.');
+    }
+    const draws = this.lines.map((bit, i) => Hexagram._drawFor(bit, mask[i]));
+    return new Hexagram(this.lowerTrigram, this.upperTrigram, draws);
+  }
+
+  /** Conditional probabilities are 3/8 for yang and 1/8 for yin (pp. 130, 138). */
   get movingLines() {
-    if (!this.draws) {
-      throw new Error('Draws not set; call setDraws() first');
-    }
-    return this.lines.map((bit, i) => {
-      const draw = this.draws[i];
-      return (bit === 1 && draw <= 3) || (bit === 0 && draw === 8);
-    });
+    if (!this.draws) throw new Error('Draws not set. Call setDraws() first.');
+    return this.lines.map((bit, i) => bit ? this.draws[i] <= 3 : this.draws[i] === 8);
   }
 
-  /**
-   * Return the hexagram obtained after all moving lines flip.
-   * Requires six draws to have been set.
-   */
+  get movingLineNumbers() {
+    if (!this.draws) return [];
+    return this.movingLines.flatMap((moves, i) => moves ? [i + 1] : []);
+  }
+
   target() {
-    if (!this.draws) {
-      throw new Error('Draws not set; call setDraws() first');
-    }
-
-    // flip every line that is “moving”
-    const flipped = this.lines.map((bit, i) =>
-      this.movingLines[i] ? 1 - bit : bit
-    ); // bottom → top
-
-    /* rebuild each trigram’s 3-bit string
-       — dataset stores bits bottom→top                              */
-    const lowerBits = '' + flipped[0] + flipped[1] + flipped[2];
-    const upperBits = '' + flipped[3] + flipped[4] + flipped[5];
-
-    const lowerIdx = parseInt(lowerBits, 2) + 1;
-    const upperIdx = parseInt(upperBits, 2) + 1;
-
-    return Hexagram.combine(new Trigram(lowerIdx), new Trigram(upperIdx));
+    const mask = this.movingLines;
+    return Hexagram._fromLines(this.lines.map((bit, i) => mask[i] ? 1 - bit : bit));
   }
 
-  _nuclearFromPattern(pattern) {
-    const origLines = this.lines;
-    const newBits = pattern
-      .map((i) => origLines[i - 1])
-      .slice()
-      .reverse()
-      .join('');
-    const loIndex = parseInt(newBits.slice(0, 3), 2) + 1;
-    const hiIndex = parseInt(newBits.slice(3), 2) + 1;
-    return Hexagram.combine(new Trigram(loIndex), new Trigram(hiIndex));
+  // Notation. Each format lists the same four states in the same order:
+  // static yang, moving yang, static yin, moving yin. Encoding and decoding
+  // share this one table. Longer tokens take priority during parsing.
+  static _tokens = Object.freeze({
+    binary: ['1', '1*', '0', '0*'],
+    '9876': ['7', '9', '8', '6'],
+    hanzi: ['阳', '阳*', '阴', '阴*'],
+    glyph: ['⚊', '⚊*', '⚋', '⚋*'],
+    shortStrength: ['Strong', 'Strong*', 'Weak', 'Weak*'],
+    longStrength: ['Strong', 'Strong→Weak', 'Weak', 'Weak→Strong']
+  });
+
+  static _alphabet(format) {
+    if (!Object.hasOwn(Hexagram._tokens, format)) throw new Error('Unknown notation format.');
+    return Hexagram._tokens[format];
   }
 
-  nuclear() {
-    return this._nuclearFromPattern([2, 3, 4, 3, 4, 5]);
-  }
-  secondNuclear() {
-    return this._nuclearFromPattern([1, 2, 3, 2, 3, 4]);
-  }
-  thirdNuclear() {
-    return this._nuclearFromPattern([3, 4, 5, 4, 5, 6]);
-  }
-  fourthNuclear() {
-    return this._nuclearFromPattern([1, 2, 3, 3, 4, 5]);
-  }
-  fifthNuclear() {
-    return this._nuclearFromPattern([2, 3, 4, 4, 5, 6]);
-  }
-
-  /* ───── line-level helpers ───────────────────────────── */
-
-  /** Return `true` if the given 1-based line number is “correct”. */
-  isCorrect(lineNo) {
-    const bit = this.lines[lineNo - 1];                 // 0 = yin, 1 = yang
-    return (lineNo % 2 === 1) ? bit === 1               // 1,3,5 ⇒ yang
-                              : bit === 0;              // 2,4,6 ⇒ yin
-  }
-
-  /** Lines whose current state is correct.  */
-  correctLines()   { return [1,2,3,4,5,6].filter(n => this.isCorrect(n)); }
-
-  /** Lines whose current state is *not* correct. */
-  incorrectLines() { return [1,2,3,4,5,6].filter(n => !this.isCorrect(n)); }
-
-  /** Successive-line pairs and whether they “hold together”.       */
-  holdingPairs() {
-    return Array.from({ length: 5 }, (_, i) => {
-      const a = i + 1, b = i + 2;
-      return { a, b, holds: this.lines[i] !== this.lines[i + 1] };
-    });
-  }
-
-  /** (1,4) (2,5) (3,6) pairs and whether they correspond.          */
-  correspondencePairs() {
-    return [0,1,2].map(i => {
-      const a = i + 1, b = i + 4;
-      return { a, b, corresponds: this.lines[i] !== this.lines[i + 3] };
-    });
-  }
-
-
-  /**
-   * Barber-pole rotation (new rule)
-   * – Move line 6 (the top line) to line 1 (the bottom line),
-   *   and shift every other line up by one position.
-   *
-   *   Example 111010 → 011101
+  /** @param {'binary'|'9876'|'hanzi'|'glyph'|'shortStrength'|'longStrength'} format
+   * @param {{separator?: string, trigramSeparator?: string, movingMask?: boolean[]}} options
    */
-  rotate() {
-    // bits[0] = line 1 (bottom) … bits[5] = line 6 (top)
-    const bits = this.binaryRepresentation.split('').map(b => +b);
-
-    // Move the top line to the bottom.
-    const shifted = [bits[5], ...bits.slice(0, 5)];
-
-    // Re-create the 6-bit string, still in bottom→top order.
-    const newBin = shifted.join('');
-
-    // Re-build the two trigrams.
-    const lowerIdx = parseInt(newBin.slice(0, 3), 2) + 1; // +1 because indices run 1-8
-    const upperIdx = parseInt(newBin.slice(3), 2) + 1;
-
-    return Hexagram.combine(new Trigram(lowerIdx), new Trigram(upperIdx));
+  render(format = 'binary', options = {}) {
+    const alphabet = Hexagram._alphabet(format);
+    const { separator = '', trigramSeparator = '', movingMask } = options;
+    const moves = movingMask ?? (this.draws ? this.movingLines : []);
+    const tokens = this.lines.map((bit, i) => alphabet[(bit ? 0 : 2) + (moves[i] ? 1 : 0)]);
+    if (trigramSeparator) tokens.splice(3, 0, trigramSeparator);
+    return tokens.join(separator);
   }
 
-  
-  /** Return the rotation-cycle until we’re back at this hexagram */
+  static _detectFormat(text) {
+    if (/[01]/.test(text)) return 'binary';
+    if (/[6789]/.test(text)) return '9876';
+    if (/[阳阴]/.test(text)) return 'hanzi';
+    if (/[⚊⚋]/.test(text)) return 'glyph';
+    if (/Strong|Weak/.test(text)) return text.includes('→') ? 'longStrength' : 'shortStrength';
+    throw new Error('Use binary digits, 6–9, yin and yang characters, line symbols or strength words.');
+  }
+
+  /** Read exactly six complete tokens. Never discard an unrecognized value,
+   * since that could silently change the reading or the position of a line. */
+  static parse(input, { format = 'auto' } = {}) {
+    const text = String(input).trim().replaceAll('陽', '阳').replaceAll('陰', '阴');
+    const alphabet = Hexagram._alphabet(format === 'auto' ? Hexagram._detectFormat(text) : format);
+    const choices = [...alphabet].sort((a, b) => b.length - a.length);
+    const bits = [], moves = [];
+    for (let i = 0; i < text.length;) {
+      if (/[\s,，、._\-–—/|\\]/.test(text[i])) {
+        i++;
+        continue;
+      }
+      const token = choices.find(t => text.startsWith(t, i));
+      if (!token) throw new Error(`Check the notation at character ${i + 1}. Use one format throughout.`);
+      const state = alphabet.indexOf(token);
+      bits.push(state < 2 ? 1 : 0);
+      moves.push(state % 2 === 1);
+      i += token.length;
+    }
+    if (bits.length !== 6) throw new Error(`Expected six lines, received ${bits.length}.`);
+    return Hexagram._fromLines(bits).withKinetics(moves);
+  }
+
+  // Line relationships and two-line emblems (pp. 12–14, 33).
+  static lineInfo(n) {
+    if (!Number.isInteger(n) || n < 1 || n > 6) throw new RangeError('Line number must be 1–6.');
+    return Hexagram._lineInfo[n];
+  }
+
+  lineRole(n) { return Hexagram.lineInfo(n).role; }
+  lineDomain(n) { return Hexagram.lineInfo(n).domain; }
+  get lineRoles() { return [1, 2, 3, 4, 5, 6].map(n => this.lineRole(n)); }
+  get lineDomains() { return [1, 2, 3, 4, 5, 6].map(n => this.lineDomain(n)); }
+
+  isCorrect(n) { return this.lines[n - 1] === n % 2; }
+  correctLines() { return [1, 2, 3, 4, 5, 6].filter(n => this.isCorrect(n)); }
+  incorrectLines() { return [1, 2, 3, 4, 5, 6].filter(n => !this.isCorrect(n)); }
+
+  holdingPairs() {
+    const bits = this.lines;
+    return [1, 2, 3, 4, 5].map(a => ({ a, b: a + 1, holds: bits[a - 1] !== bits[a] }));
+  }
+
+  correspondencePairs() {
+    const bits = this.lines;
+    return [1, 2, 3].map(a => ({ a, b: a + 3, corresponds: bits[a - 1] !== bits[a + 2] }));
+  }
+
+  static _emblemFromBits(b1, b2) {
+    const binary = `${b1}${b2}`;
+    return { binary, ...Hexagram._EMBLEMS[binary] };
+  }
+
+  emblemAt(n) {
+    if (!Number.isInteger(n) || n < 1 || n > 5) throw new RangeError('Pair must begin at line 1–5.');
+    return this.emblems()[n - 1];
+  }
+
+  /** Five overlapping pairs. Include 'to' and 'changed' only if draws exist. */
+  emblems() {
+    const now = this.lines;
+    const next = this.draws ? this.target().lines : null;
+    return [1, 2, 3, 4, 5].map(n => {
+      const from = Hexagram._emblemFromBits(now[n - 1], now[n]);
+      const pair = [n, n + 1];
+      if (!next) return { pair, from };
+      const to = Hexagram._emblemFromBits(next[n - 1], next[n]);
+      return { pair, from, to, changed: from.binary !== to.binary };
+    });
+  }
+
+  renderEmblems(format = 'glyph', { separator = ' | ', arrow = ' → ' } = {}) {
+    const key = ['binary', 'name'].includes(format) ? format : 'glyph';
+    return this.emblems().map(({ from, to }) => to ? from[key] + arrow + to[key] : from[key]).join(separator);
+  }
+
+  // Nuclear patterns (pp. 76–77). Each number is a one-based position
+  // in the original. The list is already bottom-first, never reverse it.
+  _nuclearFromPattern(pattern) {
+    const bits = this.lines;
+    return Hexagram._fromLines(pattern.map(n => bits[n - 1]));
+  }
+
+  nuclear()       { return this._nuclearFromPattern([2, 3, 4, 3, 4, 5]); }
+  secondNuclear() { return this._nuclearFromPattern([1, 2, 3, 2, 3, 4]); }
+  thirdNuclear()  { return this._nuclearFromPattern([3, 4, 5, 4, 5, 6]); }
+  fourthNuclear() { return this._nuclearFromPattern([1, 2, 3, 3, 4, 5]); }
+  fifthNuclear()  { return this._nuclearFromPattern([2, 3, 4, 4, 5, 6]); }
+
+  opposite() { return Hexagram._fromLines(this.lines.map(bit => 1 - bit)); }
+  inverse() { return Hexagram._fromLines(this.lines.reverse()); }
+
+  /** Barber-pole rotation (p. 93). Line 6 becomes line 1. */
+  rotate() {
+    const bits = this.lines;
+    return Hexagram._fromLines([bits[5], ...bits.slice(0, 5)]);
+  }
+
   cycle() {
-    const cycle = [this];
+    const result = [this];
     let next = this.rotate();
-    while (next.decimalBinaryValue !== this.decimalBinaryValue) {
-      cycle.push(next);
+    while (next.number !== this.number) {
+      result.push(next);
       next = next.rotate();
     }
-    return cycle;          // e.g. length 1, 2, 3 or 6
+    return result;
   }
 
-  opposite() {
-    const flipped = this.binaryRepresentation.replace(/[01]/g, (b) => (b === '0' ? '1' : '0'));
-    const lowerIdx = parseInt(flipped.slice(0, 3), 2) + 1;
-    const upperIdx = parseInt(flipped.slice(3), 2) + 1;
-    return Hexagram.combine(new Trigram(lowerIdx), new Trigram(upperIdx));
+  _flipLines(positions) {
+    const bits = this.lines;
+    for (const n of positions) bits[n - 1] = 1 - bits[n - 1];
+    return Hexagram._fromLines(bits);
   }
 
-  inverse() {
-    const reversed = this.binaryRepresentation.split('').reverse().join('');
-    const lowerIdx = parseInt(reversed.slice(0, 3), 2) + 1;
-    const upperIdx = parseInt(reversed.slice(3), 2) + 1;
-    return Hexagram.combine(new Trigram(lowerIdx), new Trigram(upperIdx));
-  }
-
-  /**
-   * Flip the given 1-based line positions (1 = bottom, 6 = top)
-   * and return the new Hexagram.
-   * @param {number[]} indices
-   * @private
-   */
-  _flipLines(indices) {
-    // bits[0] is bottom-most binary bit, bits[5] is top-most
-    const bits = this.binaryRepresentation.split('').map(b => (b === '1' ? 1 : 0));
-    indices.forEach(i => {
-      const bitIdx = 6 - i;            // map line position → bit index
-      bits[bitIdx] ^= 1;               // flip 0↔1
-    });
-    const newBin   = bits.join('');
-    const lowerIdx = parseInt(newBin.slice(0, 3), 2) + 1;
-    const upperIdx = parseInt(newBin.slice(3),    2) + 1;
-    return Hexagram.combine(new Trigram(lowerIdx), new Trigram(upperIdx));
-  }
-
-  /**
-   * “Flower” : hexagrams obtained by flipping each single line.
-   * – antecedents: flip a 0→1 (yin→yang) line
-   * – consequents: flip a 1→0 (yang→yin) line
-   * @returns {{ antecedents: Hexagram[], consequents: Hexagram[] }}
-   */
+  /** A petal is antecedent if its changed line is yang, consequent if yin
+   * (pp. 94–95). Classify and flip exactly the same line. */
   flower() {
-    const antecedents = [];
-    const consequents = [];
-    // this.lines is [line1…line6]  (1 = bottom)
-    this.lines.forEach((bit, idx) => {
-      const petal = this._flipLines([idx + 1]);   // flip just this line
-      if (bit === 0) {
-        antecedents.push(petal);   // was yin → became yang
-      } else {
-        consequents.push(petal);   // was yang → became yin
-      }
+    const antecedents = [], consequents = [];
+    this.lines.forEach((bit, i) => {
+      const group = bit === 0 ? antecedents : consequents;
+      group.push(this._flipLines([i + 1]));
     });
     return { antecedents, consequents };
   }
-  
-  /**
-   * “Story” sequence:
-   *   0: original
-   *   1‒6: flip lines 1…k
-   *   7‒11: flip lines k…6  (k = 2…6)
-   *   12: back to original
-   * @returns {Hexagram[]}
-   */
+
+  /** Change lines 1–6 twice in order (pp. 96–97). Step six is the opposite,
+   * step twelve the original. Preserve the original reading at both ends. */
   story() {
-    const seq = [this];
-
-    // forward: flip [1..k]
-    for (let k = 1; k <= 6; k++) {
-      seq.push(this._flipLines(Array.from({ length: k }, (_, i) => i + 1)));
+    const sequence = [this];
+    for (let step = 0; step < 11; step++) {
+      sequence.push(sequence[step]._flipLines([step % 6 + 1]));
     }
-
-    // backward: flip [k..6]
-    for (let k = 2; k <= 6; k++) {
-      const len = 7 - k;          // so k … 6 inclusive
-      seq.push(this._flipLines(Array.from({ length: len }, (_, i) => k + i)));
-    }
-
-    // close the loop
-    seq.push(this);
-    return seq;
-  }
-  
-  static combine(lower, upper, draws = null) {
-    return new Hexagram(lower, upper, draws);
+    sequence.push(this);
+    return sequence;
   }
 }
