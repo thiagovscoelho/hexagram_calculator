@@ -9,6 +9,7 @@ const EXAMPLE = '53.2';
 let h, currentKey, method, exampleSelected;
 let inheritedLines = false;
 let equivalentRolls = false;
+let equivalentTrigrams = false;
 const rollHint = $('#draw-hint').textContent;
 let format = 'binary*';
 let language = getPref('language');
@@ -120,14 +121,30 @@ function setRolls(values, equivalent = false) {
   $$('#draws input').forEach((field,i) => field.value = values?.[i] ?? '');
   updateRollHint();
 }
+function trigramOrder() {
+  return $('#consult').elements.order.value;
+}
+function previewTrigrams() {
+  for (const field of [$('#lower'), $('#upper')]) {
+    const value = field.value.trim();
+    const trigram = /^[1-8]$/.test(value) && Trigram.fromRoll(Number(value), trigramOrder());
+    $('#' + field.id + '-name').textContent = trigram ? trigram.name : '';
+  }
+}
+function fillTrigrams() {
+  const order = trigramOrder();
+  $('#lower').value = exampleSelected ? '' : h.lowerTrigram.roll(order);
+  $('#upper').value = exampleSelected ? '' : h.upperTrigram.roll(order);
+  previewTrigrams();
+}
 function syncInputs() {
   // The introductory figure is illustrative. Leave all three drafts blank.
   $('#wen').value = exampleSelected ? '' : h.number;
   setLines(exampleSelected ? [] : h.movingLineNumbers);
   inheritedLines = !exampleSelected;
-  $('#lower').value = exampleSelected ? '' : h.lowerTrigram.index;
-  $('#upper').value = exampleSelected ? '' : h.upperTrigram.index;
-  setRolls(exampleSelected ? null : h.draws, !exampleSelected && !currentKey.startsWith('d8-'));
+  equivalentTrigrams = !exampleSelected && !diceRecord(currentKey);
+  fillTrigrams();
+  setRolls(exampleSelected ? null : h.draws, equivalentTrigrams);
   $('#code').value = exampleSelected ? '' : codeFor(h);
 }
 function render() {
@@ -143,7 +160,7 @@ function render() {
 function consult(hex, input, {restore = false, example = false} = {}) {
   if (modal.open) modal.close();
   h = hex;
-  currentKey = input === 'dice' ? diceKey(h) : numberKey(h);
+  currentKey = input === 'dice' && !example ? diceKey(h, trigramOrder()) : numberKey(h);
   exampleSelected = example;
   const previousTab = restore && document.getElementById(history.state?.panel);
   if (!restore && location.hash !== '#' + currentKey) {
@@ -161,11 +178,18 @@ function consult(hex, input, {restore = false, example = false} = {}) {
     result.focus({preventScroll:true});
   }
 }
+// Restoring a dice reading also restores its numbering. A plain lookup
+// keeps the user's choice for the next cast and for its equivalent rolls.
+function openReading(key, restore = false) {
+  const hex = decodeKey(key || EXAMPLE);
+  const dice = diceRecord(key);
+  if (dice) $('#consult').elements.order.value = dice.order;
+  consult(hex, !key || dice ? 'dice' : 'number', {restore, example:!key});
+}
 function restoreReading() {
   const key = location.hash.slice(1);
   try {
-    consult(decodeKey(key || EXAMPLE), !key || key.startsWith('d8-') ? 'dice' : 'number',
-      {restore:true, example:!key});
+    openReading(key, true);
   } catch {
     consult(decodeKey(EXAMPLE), 'dice', {restore:true, example:true});
     toast('Invalid reading link. Showing the example instead.');
@@ -207,13 +231,22 @@ $('#consult').addEventListener('input', e => {
   if (e.target.id === 'wen') discardInheritedLines();
   const index = diceInputs.indexOf(e.target);
   if (index < 0) return;
-  if (index < 2 && equivalentRolls) setRolls([]);
-  if (index >= 2) {
+  if (index < 2) {
+    equivalentTrigrams = false;
+    if (equivalentRolls) setRolls([]);
+    previewTrigrams();
+  } else {
     equivalentRolls = false;
     updateRollHint();
   }
   if (/^[1-8]$/.test(e.target.value) && e.inputType === 'insertText' && !e.isComposing)
     diceInputs[index + 1]?.select();
+});
+$('.trigram-order').addEventListener('change', () => {
+  // Preserve hand-entered faces and reinterpret them only on submit. When
+  // faces were inferred from a lookup, translate them to keep that reading.
+  if (equivalentTrigrams) fillTrigrams();
+  else previewTrigrams();
 });
 $('#dice').addEventListener('keydown', event => {
   const index = diceInputs.indexOf(event.target);
@@ -229,14 +262,16 @@ $('#dice').addEventListener('paste', event => {
   event.preventDefault();
   clearError();
   if (whole) {
+    equivalentTrigrams = false;
     $('#lower').value = values[0];
     $('#upper').value = values[1];
+    previewTrigrams();
   }
   setRolls([...values.slice(whole ? 2 : 0)]);
   diceInputs[values.length === 2 ? 1 : 7].select();
 });
 $('#consult').addEventListener('focusin', e => {
-  if (e.target.matches('input')) e.target.select();
+  if (e.target.matches('input[inputmode="numeric"]')) e.target.select();
 });
 $('#consult').addEventListener('submit', event => {
   event.preventDefault();
@@ -252,7 +287,7 @@ $('#consult').addEventListener('submit', event => {
     catch (err) { return fail($('#code'), err.message); }
     return consult(hex, method);
   }
-  const {hex, index, error} = parseRolls(diceInputs.map(f => f.value));
+  const {hex, index, error} = parseRolls(diceInputs.map(f => f.value), trigramOrder());
   if (error) return fail(diceInputs[index], error);
   consult(hex, 'dice');
 });
@@ -273,13 +308,17 @@ function showGuide() {
   showDialog('Guide to the calculator', Object.entries(GUIDE).map(([id,[title, text]]) =>
     `<details ${id === 'reading' ? 'open' : ''}><summary>${title}</summary>${text}</details>`).join(''));
 }
+function savedDice(key) {
+  const dice = diceRecord(key);
+  return dice ? `<small>D8 · ${dice.label} · ${[...dice.rolls].join(' ')}</small>` : '';
+}
 function showSaved() {
   const items = savedReadings();
   showDialog('Saved readings', items.length ? `<p>Saved in this browser on this device.</p>${items.map(({key, hex}) =>
     `<div class="saved-row">
       <button class="figure-button" data-open="${key}"><span class="symbol">${hex.glyph}</span>
       <span><strong>${hex.textualNumber} · ${hex.name}</strong><small>${movingLabel(hex)} · ${codeFor(hex)}</small>
-      ${key.startsWith('d8-') ? `<small>D8 rolls · ${[...key.slice(3)].join(' ')}</small>` : ''}</span></button>
+      ${savedDice(key)}</span></button>
       ${action('delete', 'trash', 'Remove saved reading ' + hex.number, `data-key="${key}"`)}
     </div>`).join('')}` : '<p>Use the bookmark next to a hexagram’s name to save its reading and moving lines in this browser.</p>');
 }
@@ -441,15 +480,19 @@ const actions = {
   'clear-rolls'() { clearError(); setRolls([]); },
   example() { clearError(); $('#code').value = '1*0*0-010'; $('#code').focus(); },
   reset() {
+    const order = trigramOrder();
     $('#consult').reset();
+    $('#consult').elements.order.value = order;
+    equivalentTrigrams = false;
+    previewTrigrams();
     actions['clear-lines']();
     actions['clear-rolls']();
-    $('#' + method + ' input, #' + method + ' textarea').focus();
+    $('#' + method + ' input[inputmode="numeric"], #' + method + ' textarea').focus();
   },
   random() {
     // 256 is a multiple of 8, so every face has exactly 32 byte values.
     const rolls = Array.from(crypto.getRandomValues(new Uint8Array(8)), byte => 1 + byte % 8);
-    consult(decodeKey('d8-' + rolls.join('')), 'dice');
+    consult(castDice(rolls, trigramOrder()), 'dice');
   }
 };
 function toggleLine(numbers,n) {
@@ -465,7 +508,7 @@ document.addEventListener('click', event => {
   if (d.line) return inspectLine(+d.line);
   if (d.adjust) return consult(Hexagram.fromNumber(h.number, toggleLine(h.movingLineNumbers, +d.adjust)), 'number');
   if (d.go) return consult(Hexagram.fromNumber(+d.go), 'number');
-  if (d.open) return consult(decodeKey(d.open), d.open.startsWith('d8-') ? 'dice' : 'number');
+  if (d.open) return openReading(d.open);
   if (d.move) {
     inheritedLines = false;
     setLines(toggleLine(getLines(), +d.move));
@@ -500,6 +543,6 @@ $('#lines').innerHTML = POSITIONS.map(n =>
   `<button type="button" data-move="${n}" aria-label="Moving line ${n}" aria-pressed="false">${n}</button>`).join('');
 $('#draws').innerHTML = POSITIONS.map(n =>
   `<input inputmode="numeric" aria-label="Roll for line ${n}" placeholder="–">`).join('');
-const diceInputs = $$('#dice input');
+const diceInputs = $$('#dice input[inputmode="numeric"]');
 setTheme(getPref('theme') === 'dark');
 restoreReading();

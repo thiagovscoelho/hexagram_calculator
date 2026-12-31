@@ -71,10 +71,18 @@
             <div class="row ends"><span>Bottom</span><span>Top</span></div>
           </div>
           <div id="dice" role="tabpanel" aria-labelledby="by-dice">
-            <div class="row label">Trigram rolls <button type="button" class="inline-link" data-topic="dice">How to roll <i data-icon="info"></i></button></div>
+            <div class="row label trigram-row">
+              <button type="button" class="trigram-help" data-topic="dice" aria-label="Trigrams · How to roll" title="How to roll"><span>Trigrams</span><i data-icon="info"></i></button>
+              <div class="trigram-order" role="radiogroup" aria-label="Trigram numbering">
+                <label><input class="sr" type="radio" name="order" value="binary" checked><span>Binary</span></label>
+                <label><input class="sr" type="radio" name="order" value="wing"><span>Eighth Wing</span></label>
+              </div>
+            </div>
             <div class="trigram-inputs">
-              <label>Lower<input id="lower" inputmode="numeric" enterkeyhint="next" placeholder="1–8"></label>
-              <label>Upper<input id="upper" inputmode="numeric" enterkeyhint="go" placeholder="1–8"></label>
+              <div><label for="lower">Lower</label><span id="lower-name" aria-live="polite"></span>
+                <input id="lower" aria-describedby="lower-name" inputmode="numeric" enterkeyhint="next" placeholder="1–8"></div>
+              <div><label for="upper">Upper</label><span id="upper-name" aria-live="polite"></span>
+                <input id="upper" aria-describedby="upper-name" inputmode="numeric" enterkeyhint="go" placeholder="1–8"></div>
             </div>
             <div class="row label">Line rolls <span id="rolls-optional">Optional</span><button type="button" class="inline-link" data-action="clear-rolls" hidden>Clear</button></div>
             <div id="draws" role="group" aria-label="Line rolls" aria-describedby="draw-hint" class="six"></div>

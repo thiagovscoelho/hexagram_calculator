@@ -30,10 +30,11 @@ assert.deepEqual(errors,[]);
 assert.equal(title(),'Gradual Advance');
 assert.equal($('button.change').dataset.go,'57');
 assert.equal($('#by-dice').getAttribute('aria-selected'),'true');
+assert.equal($('[name=order]:checked').value, 'binary');
 assert.equal($('#dice').hidden,false);
 assert.equal($('#wen').value,'');
-assert.equal($$('#dice input').length,8);
-assert.ok($$('#dice input').every(el=>el.value===''));
+assert.equal($$('#dice input[inputmode="numeric"]').length,8);
+assert.ok($$('#dice input[inputmode="numeric"]').every(el=>el.value===''));
 assert.equal($$('.bar.moving').length,1);
 assert.equal($$('.bar').length,6);
 console.log('Default D8 entry, all CSS rules parsed:',style.sheet.cssRules.length);
@@ -86,6 +87,37 @@ for(const choice of $$('#language option')){
 }
 assert.deepEqual(errors,[]);
 console.log('Browser-local bookmarks, directory, search, guide, language and theme changes passed');
+// A raw roll keeps its face on an order change. A lookup supplies equivalent
+// faces instead. Editing either draft must leave the displayed result intact.
+click('#by-dice');click('[data-action=reset]');
+fill('#lower','1');fill('#upper','1');submit();
+assert.equal(title(),'Earth');
+click('[value=wing]');
+assert.equal($('#lower-name').textContent,'Heaven');
+assert.equal($('#lower').value,'1');
+assert.equal(title(),'Earth');
+submit();assert.equal(title(),'Heaven');assert.equal(window.location.hash,'#d8-wing-11');
+click('[data-action=save]');
+click('#by-notation');fill('#code','867-877');submit();
+click('#by-dice');
+const faces=()=>$$('#dice input[inputmode="numeric"]').map(f=>f.value).join('');
+assert.equal(faces(),'74784744');
+click('[value=binary]');assert.equal(faces(),'24784744');
+assert.equal(window.location.hash,'#53.2');
+click('[data-action=saved]');
+assert.match($('.saved-row').textContent,/D8 · Eighth Wing · 1 1/);
+click('[data-open="d8-wing-11"]');
+assert.equal($('[name=order]:checked').value,'wing');
+assert.equal(faces(),'11');
+click('[data-action=reset]');assert.equal(faces(),'');
+assert.equal($('#lower-name').textContent,'');
+click('[data-action=random]');assert.match(window.location.hash,/^#d8-wing-[1-8]{8}$/);
+assert.equal(window.location.hash,'#d8-wing-'+faces());
+click('[data-topic=sources]');
+assert.doesNotMatch($('#dialog-content').innerHTML,/original hexagram calculator|github\.io/i);
+assert.match($('#dialog-content').textContent,/Hacker/);
+click('[data-action=close]');
+console.log('Trigram numbering, equivalent lookup faces, bookmarks, random casts and credits passed');
 for (let n = 1; n <= 64; n++) {
   click('#by-number');click('[data-action="clear-lines"]');fill('#wen', String(n));submit();
   assert.equal($('#reading').hidden,false);assert.equal($$('.bar').length,6);assert.equal(window.location.hash,'#'+n);

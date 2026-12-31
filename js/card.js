@@ -33,7 +33,7 @@ const DrawCard = (() => {
   function paint(ctx, hex, key, layout, language) {
     const target = hex.movingLineNumbers.length ? hex.target() : null;
     const moves = hex.movingLineNumbers;
-    const isDice = key.startsWith('d8-');
+    const dice = diceRecord(key);
     const combined = layout === 'combined';
     ctx.textBaseline = 'middle';
 
@@ -165,7 +165,7 @@ const DrawCard = (() => {
           diagram(tri, 638, y - 19, 69, 15);
           label(i ? 'Lower trigram' : 'Upper trigram', 732, y - 15);
           type(tri.name, 732, y + (combined ? 9 : 14), combined ? 25 : 29, ink, 700, 150, serif);
-          type(tri.binaryRepresentation + '   ·   D8 ' + tri.index + '   ·   Sequence ' + tri.sequence,
+          type(tri.binaryRepresentation + '  ·  Binary ' + tri.index + '  ·  Eighth Wing ' + tri.sequence,
             898, y + 2, 17, muted, 400, 250);
         });
       }
@@ -178,10 +178,10 @@ const DrawCard = (() => {
         ['Decimal', hex.decimalBinaryValue, .74]
       ];
       if (target) fields.push(['Result · binary / dec', codeFor(target, 'binary') + ' / ' + target.decimalBinaryValue, 1.28]);
-      if (isDice) {
-        const rolls = key.slice(3);
-        fields.push(['D8 rolls', [...rolls.slice(0, 2)].join(' ') +
-          (rolls.length === 8 ? '  ·  ' + [...rolls.slice(2)].join(' ') : ''), rolls.length === 8 ? 1.42 : .66]);
+      if (dice) {
+        const {rolls, label} = dice;
+        fields.push(['D8 rolls · ' + label, [...rolls.slice(0, 2)].join(' ') +
+          (rolls.length === 8 ? '  ·  ' + [...rolls.slice(2)].join(' ') : ''), rolls.length === 8 ? 1.42 : 1.05]);
       }
       const center = combined ? 224 : 333;
       const half = combined ? 30 : 38;

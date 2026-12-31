@@ -93,7 +93,8 @@ h1 {font-size:clamp(3.35rem,4.5vw,4.35rem);letter-spacing:-.043em;line-height:1}
 .methods button {flex:1 0 0;min-width:max-content;min-height:2.5rem;padding:.35rem .3em;gap:.37rem;font-size:.9rem;color:var(--text);border:1px solid transparent;border-radius:.45rem;white-space:nowrap}
 .methods button:hover {color:var(--accent)}
 .methods button svg {height:1.05rem;width:1.05rem}
-@container (max-width:19rem) {
+#by-dice svg {height:1.18rem;width:1.18rem}
+@container (max-width:17rem) {
   .methods button svg {display:none}
 }
 @container (max-width:13.25rem) {
@@ -116,8 +117,21 @@ input::placeholder,textarea::placeholder {color:var(--soft);opacity:.85}
 .six button,.six input {height:2.8rem;padding:0;text-align:center;border:1px solid var(--border);border-radius:.5rem}
 #lines [aria-pressed=true],#lines [aria-pressed=true]:hover {color:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 .5px var(--accent);background:var(--rose);font-weight:700}
 .ends {margin-top:.45rem;font-size:.8rem}
-.trigram-inputs {display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-.trigram-inputs label {color:var(--soft);font-size:.9rem}
+.trigram-row {flex-wrap:wrap;gap:.35rem;margin-block:1rem .45rem}
+.trigram-help {gap:.3rem;min-height:2rem}
+.trigram-help svg {color:var(--soft);width:1rem;height:1rem}
+.trigram-order {display:inline-flex;max-width:100%;font-size:.875rem;font-weight:400;line-height:1.3}
+.trigram-order input {padding:0;margin:0}
+.trigram-order span {display:flex;align-items:center;justify-content:center;min-height:2.125rem;height:100%;padding:.28rem .55rem;border:1px solid var(--border);color:var(--text);cursor:pointer}
+.trigram-order label:first-child span {border-radius:.48rem 0 0 .48rem}
+.trigram-order label:last-child span {border-radius:0 .48rem .48rem 0;margin-left:-1px}
+.trigram-order label:hover span {color:var(--accent)}
+.trigram-order input:checked+span {position:relative;z-index:1;font-weight:700;background:var(--rose);border-color:var(--accent);color:var(--accent)}
+.trigram-order input:focus-visible+span {outline:3px solid var(--accent);outline-offset:2px}
+.trigram-inputs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.trigram-inputs>div {display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.35rem;align-content:space-between;color:var(--soft);font-size:.9rem}
+.trigram-inputs span {font-size:.875rem;color:var(--accent);overflow-wrap:anywhere}
+.trigram-inputs span:not(:empty)::before {content:"·";margin-right:.35rem;color:var(--soft)}
 .trigram-inputs input {margin-top:.3rem;font-size:1rem;color:var(--ink)}
 textarea {resize:vertical;display:block}
 form .hint {margin:.65rem 0 0}
@@ -373,6 +387,7 @@ dialog::backdrop {background:#211c176b;backdrop-filter:blur(3px)}
   :root {--pad:.86rem}
   #derived td .figure-button svg,#sequences td .figure-button svg {display:none}
   td,th {padding-inline:.26rem}
+  .trigram-order span {padding-inline:.4rem}
   .trigram-inputs {gap:.6rem}
   .tabs {padding:0 .5rem}
   .tabs button {font-size:.805rem}

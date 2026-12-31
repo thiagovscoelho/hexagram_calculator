@@ -19,7 +19,7 @@ async function fit(page, state) {
     await document.fonts.ready;
     const problems = [];
     if (document.documentElement.scrollWidth > innerWidth) problems.push('page scrolls horizontally');
-    const elements = document.querySelectorAll('nav, .panel, .content, .row, .methods, .tabs, table, button, dialog, .directory, .code-bar, summary, .identity');
+    const elements = document.querySelectorAll('nav, .panel, .content, .row, .methods, .trigram-order, .trigram-inputs, .tabs, table, button, dialog, .directory, .code-bar, summary, .identity');
     for (const el of elements) {
       const r = el.getBoundingClientRect();
       if (!r.width) continue;
@@ -39,7 +39,7 @@ async function sweep(browser, errors) {
   page.on('request', r => {if (r.url().startsWith('http')) errors.push(r.url());});
   await page.goto(home);
   assert.equal(await page.locator('.methods [aria-selected=true]').getAttribute('id'), 'by-dice');
-  assert.deepEqual(await page.locator('#dice input').evaluateAll(fields => fields.map(f => f.value)), Array(8).fill(''));
+  assert.deepEqual(await page.locator('#dice input[inputmode="numeric"]').evaluateAll(fields => fields.map(f => f.value)), Array(8).fill(''));
   async function resize(state) {
     for (const [width,height] of viewports) {
       await page.setViewportSize({width,height});
@@ -51,6 +51,10 @@ async function sweep(browser, errors) {
     }
   }
   await resize('D8');
+  await page.goto(home + '#d8-wing-77784744');
+  await page.waitForSelector('[name=order][value=wing]:checked', {state:'attached'});
+  assert.equal(await page.textContent('#upper-name'),'Mountain');
+  await resize('Eighth Wing');
   // The input strip gets much narrower when the form becomes a side column.
   // Check the painted contents of each tab, not just its button boundaries.
   for (const width of [320, 680, 700, 720, 840, 841, 1024, 1101]) {
@@ -60,6 +64,9 @@ async function sweep(browser, errors) {
       const failures = [];
       for (const scale of [100, 125, 150, 200]) {
         document.documentElement.style.fontSize = scale + '%';
+        const numbering = document.querySelector('.trigram-order');
+        if (numbering.scrollWidth > numbering.clientWidth + 1)
+          failures.push([innerWidth, scale, 'trigram numbering']);
         for (const active of tabs) {
           active.click();
           for (const tab of tabs) {
@@ -151,7 +158,38 @@ async function exercise(browser, mobile, errors) {
   checkHash('d8-53387747');
   await page.reload();
   assert.equal(await page.isVisible('#dice'), true);
-  assert.equal(await page.locator('#dice input').evaluateAll(fields => fields.map(f => f.value).join('')), '53387747');
+  assert.equal(await page.locator('#dice input[inputmode="numeric"]').evaluateAll(fields => fields.map(f => f.value).join('')), '53387747');
+
+  const order = () => page.locator('[name=order]:checked').inputValue();
+  assert.equal(await order(), 'binary');
+  if (mobile) await hit('.trigram-order label:last-child');
+  else {
+    await page.focus('[name=order]:checked');
+    await page.keyboard.press('ArrowRight');
+  }
+  assert.equal(await order(), 'wing');
+  checkHash('d8-53387747');
+  await page.locator('#lower').evaluate(el => {
+    const data = new DataTransfer();
+    data.setData('text/plain', '7 4 7 8 4 7 4 4');
+    el.dispatchEvent(new ClipboardEvent('paste', {bubbles:true, clipboardData:data}));
+  });
+  assert.equal(await page.textContent('#lower-name'),'Mountain');
+  assert.equal(await page.textContent('#upper-name'),'Wind');
+  await submit();
+  checkHash('d8-wing-74784744');
+  assert.equal(await page.textContent('.identity h2'), 'Gradual Advance');
+  assert.equal(await page.getAttribute('.change','data-go'), '57');
+  await page.goBack();
+  checkHash('d8-53387747');
+  assert.equal(await order(), 'binary');
+  await page.goForward();
+  checkHash('d8-wing-74784744');
+  assert.equal(await order(), 'wing');
+  await page.reload();
+  assert.equal(await order(),'wing');
+  assert.equal(await page.inputValue('#lower'),'7');
+  assert.equal(await page.inputValue('#code'),'00*1-011');
   await page.close();
 }
 

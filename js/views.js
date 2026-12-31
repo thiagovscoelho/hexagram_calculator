@@ -13,7 +13,9 @@ const ICONS = {
   sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
   reset: 'M3 10a9 9 0 1 1 .9 6M3 4v6h6',
   hash: 'M10 3 6 21M18 3l-4 18M4 9h17M3 15h17',
-  d8: 'M12 1.5 22 8v8L12 22.5 2 16V8zM12 1.5 4 16h16L12 1.5ZM2 8h20M2 8l10 14.5L22 8',
+  // Octahedron seen from just above its equator. Four triangular faces meet
+  // at the near vertex, and the four back faces are hidden.
+  d8: 'M12 1.4 22 10.5 12 22.6 2 10.5Z M12 1.4 9.5 14.3 12 22.6 M2 10.5 9.5 14.3 22 10.5',
   code: 'M7 6 1 12l6 6m10-12 6 6-6 6M14.5 3l-5 18',
   info: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5.5M12 7.5v.1',
   minus: 'M5 12h14', plus: 'M5 12h14M12 5v14',
@@ -153,7 +155,7 @@ function codeFor(h, format = 'binary*') {
 }
 function structureView(h, format) {
   const target = h.movingLineNumbers.length ? h.target() : null;
-  const tri = (t) => `<span class="nowrap">${t.glyph} ${t.name}</span><small>${t.binaryRepresentation} · Dec ${t.decimalBinaryValue}</small><small>D8 ${t.index} · Sequence ${t.sequence}</small>`;
+  const tri = (t) => `<span class="nowrap">${t.glyph} ${t.name}</span><small>${t.binaryRepresentation} · Dec ${t.decimalBinaryValue}</small><small>Binary ${t.index} · Eighth Wing ${t.sequence}</small>`;
   const emblem = e => `<span class="nowrap">${e.glyph} ${e.binary}</span><small>${e.name}</small>`;
   const cols = target ? ['Current', 'Target'] : ['Current'];
   const trigrams = ['Lower','Lower nuclear','Upper nuclear','Upper'];
@@ -170,7 +172,7 @@ function structureView(h, format) {
     <h4>Correspondence</h4><p>Opposite lines at matching positions in the upper and lower trigrams correspond.</p>
     <div class="pairs">${pairs(h.correspondencePairs(), 'corresponds')}</div></section>
     <section><h3>Trigrams</h3>
-    <p>Each window spans three lines. D8 counts in binary order. Sequence follows the Eighth Wing.</p>
+    <p>Each window spans three lines. The two numbers below the bits and decimal value are the D8 faces for this trigram in each order.</p>
     ${table(['Window', ...cols], h.trigrams().map((t,i) => [
       `${trigrams[i]}<small>${i+1}–${i+3}</small>`, tri(t), ...(target ? [tri(target.trigrams()[i])] : [])]))}</section>
     <section><h3>Emblems</h3><p>Each neighboring pair forms a two-line figure. The lower line comes first.</p>

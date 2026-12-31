@@ -79,6 +79,28 @@ async function downloadCard(page, number, layout) {
     assert.equal(new URL(page.url()).hash, '#d8-24784744');
     assert.equal(await page.inputValue('#language'), 'both');
 
+    // Keep the original die faces and order on every layout even if the
+    // reader flips the input switch without submitting a new cast.
+    await page.goto(home + '#d8-wing-74784744');
+    await page.waitForSelector('[name=order][value=wing]:checked', {state:'attached'});
+    await page.click('.trigram-order label:first-child');
+    await page.evaluate(() => {
+      const fillText = CanvasRenderingContext2D.prototype.fillText;
+      window.cardLabels = [];
+      CanvasRenderingContext2D.prototype.fillText = function(text, ...args) {
+        window.cardLabels.push(text);
+        return fillText.call(this, text, ...args);
+      };
+    });
+    await page.click('[data-action=card]');
+    for (const layout of ['draw', 'reading', 'combined']) {
+      await downloadCard(page, 53, layout);
+      const labels = await page.evaluate(() => window.cardLabels.splice(0));
+      assert.ok(labels.includes('D8 ROLLS · EIGHTH WING'));
+      assert.ok(labels.includes('7 4  ·  7 8 4 7 4 4'));
+    }
+    await page.keyboard.press('Escape');
+
     // Check a long title with no movement, then a full six-line change.
     await page.setViewportSize({width:700,height:900});
     await page.click('#by-number');
@@ -99,7 +121,7 @@ async function downloadCard(page, number, layout) {
     await downloadCard(page, 1, 'combined');
     assert.equal(await page.inputValue('#card-language'), 'both');
     assert.deepEqual(errors, []);
-    console.log('Passed offline PNG exports for D8, static number and all-moving notation');
+    console.log('Passed offline PNG exports for both D8 orders, static number and all-moving notation');
   } finally {
     await browser.close();
   }

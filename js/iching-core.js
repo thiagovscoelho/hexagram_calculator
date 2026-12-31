@@ -26,12 +26,30 @@ class Trigram {
     this._info = Trigram._data[index];
   }
 
-  get index() { return this._index; } // D8 face, distinct from sequence
+  get index() { return this._index; } // Always binary value + 1
   get binaryRepresentation() { return this._info.binary; }
   get decimalBinaryValue() { return this.index - 1; }
   get name() { return this._info.name; }
   get glyph() { return this._info.glyph; }
   get sequence() { return this._info.sequence; } // Eighth Wing order
+
+  // Only the first two dice use the chosen order. Keep all calculations
+  // and King Wen lookups in binary order, with a single source for both maps.
+  static _wingIndices = Object.fromEntries(
+    Object.entries(Trigram._data).map(([index, info]) => [info.sequence, Number(index)])
+  );
+
+  static fromRoll(face, order = 'binary') {
+    if (order === 'binary') return new Trigram(face);
+    if (order !== 'wing') throw new RangeError('Unknown trigram order.');
+    return new Trigram(Number.isInteger(face) ? Trigram._wingIndices[face] : undefined);
+  }
+
+  roll(order = 'binary') {
+    if (order === 'binary') return this.index;
+    if (order === 'wing') return Number(this.sequence);
+    throw new RangeError('Unknown trigram order.');
+  }
 
   static fromBinary(bits) {
     if (typeof bits !== 'string' || !/^[01]{3}$/.test(bits)) {
@@ -46,7 +64,7 @@ class Trigram {
 
 class Hexagram {
 
-  // Keys are lower,upper D8 faces. Entries follow King Wen order.
+  // Keys are lower,upper binary indices. Entries follow King Wen order.
   static _data = {
     '8,8': { textualNumber: '01', name: 'Heaven', glyph: '䷀' },
     '1,1': { textualNumber: '02', name: 'Earth', glyph: '䷁' },

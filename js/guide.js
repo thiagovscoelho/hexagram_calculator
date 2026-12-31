@@ -11,7 +11,7 @@ const GUIDE = {
     <p><strong>Draw details</strong> records the figures, line positions, relationships, nuclear results and sequences. Read the trigram windows and emblems from the bottom up, left to right. Arrows point to the resulting pattern. The Flower lists lines 1–6 in order, with + for an antecedent and − for a consequent.</p>
     <p><strong>Reading</strong> pairs the Judgment and Great Image with any moving lines and the resulting Judgment. Choose English, Chinese or both in the preview.</p>
     <p><strong>Combined</strong> puts the calculations and the reading side by side. It uses a larger 3600 × 2700 image so you can zoom in on longer passages. Draw details and Reading each use 2400 × 1800.</p>
-    <p>All three layouts show the rolls for a D8 cast. A number or notation alone cannot recover those rolls. Your device creates the PNG locally. Select the preview to see the full-size image. Download it or use the sharing or copy option when available.</p>`],
+    <p>All three layouts show the rolls and trigram order for a D8 cast. A number or notation alone cannot recover those rolls. Your device creates the PNG locally. Select the preview to see the full-size image. Download it or use the sharing or copy option when available.</p>`],
   number: ['King Wen numbers', `
     <p>The traditional King Wen sequence numbers the 64 hexagrams from Heaven (1) to Not Yet Across the River (64). Enter a number, select any moving lines, and choose <strong>View hexagram</strong>.</p>
     <p>Binary values instead range from 0 to 63. For instance, Heaven is number 1, but its six solid lines give binary 111-111, or 63 in decimal. Use <strong>All hexagrams</strong> to search by name or pattern.</p>`],
@@ -21,10 +21,12 @@ const GUIDE = {
     <p>Example: in 53, Gradual Advance, the third line is solid. Breaking that line alone gives 20, Observing.</p>`],
   dice: ['Casting with a D8', `
     <p>Roll a fair eight-sided die twice. The first roll gives the lower trigram, the second the upper. To include changes, roll six more times, once for each line from bottom to top. You can type all eight digits in order or paste two or eight rolls into Lower.</p>
-    <table><thead><tr><th>Roll</th><th>Trigram</th><th>Bits</th><th>Decimal</th></tr></thead><tbody>
+    <p>Choose how to read the first two rolls. <strong>Binary</strong> is the default. It numbers the trigrams from 000 to 111, adding one to each decimal value. <strong>Eighth Wing</strong> follows the order in the <cite>Shuo Gua</cite> (Discussion of the Trigrams). Both orders use the same rules for the six line rolls.</p>
+    <p>For example, Mountain below Wind is 2 then 4 in Binary, or 7 then 4 in Eighth Wing. The names beside Lower and Upper let you check your rolls before you select <strong>View hexagram</strong>. <strong>Random cast</strong> also uses the selected order.</p>
+    <table><thead><tr><th>Roll</th><th>Binary</th><th>Eighth Wing</th></tr></thead><tbody>
     ${Array.from({length: 8}, (_, i) => {
-      const t = new Trigram(i + 1);
-      return `<tr><td>${t.index}</td><td>${t.glyph} ${t.name}</td><td>${t.binaryRepresentation}</td><td>${i}</td></tr>`;
+      const cell = t => `<td>${t.glyph} ${t.name} <small>${t.binaryRepresentation} · Dec ${t.decimalBinaryValue}</small></td>`;
+      return `<tr><th scope="row">${i + 1}</th>${cell(Trigram.fromRoll(i + 1))}${cell(Trigram.fromRoll(i + 1, 'wing'))}</tr>`;
     }).join('')}</tbody></table>
     <p>A yang line moves on 1, 2 or 3. A yin line moves only on 8. With independent rolls, the two trigram dice make each line equally likely to start as yin or yang. This gives the traditional yarrow distribution.</p>
     <table><thead><tr><th>Line</th><th>Value</th><th>Roll</th><th>Chance</th></tr></thead>
@@ -57,7 +59,7 @@ const GUIDE = {
     <p>A nuclear operation builds a new hexagram from two sets of three lines. For the primary operation, take 2–4 below and 3–5 above. For example, 25 becomes 53. The other four patterns use different windows.</p>
     <p>“Double” and “triple” repeat the same operation. Two applications of the primary operation always reach 1, 2, 63 or 64. The first two remain fixed and the last two alternate.</p>`],
   sources: ['Sources and credits', `
-    <p>The names, theme groups, line roles and structural analysis follow Edward A. Hacker’s <cite>The I Ching Handbook</cite>, especially pp. 12–14, 33, 68–72, 75–98 and 130–138. English names may differ from Legge’s.</p>
+    <p>The names, trigram numbering, theme groups, line roles and structural analysis follow Edward A. Hacker’s <cite>The I Ching Handbook</cite>, especially pp. 12–14, 33, 37, 68–72, 75–98, 104 and 130–138. English names may differ from Legge’s.</p>
     <p>The Chinese judgments and line texts come from the <cite>Zhouyi</cite>. The Great Images belong to the later <cite>Xiang</cite> commentary. The reading text uses traditional characters, editorial punctuation and selected variant readings. Compare <a href="https://www.gutenberg.org/ebooks/25501" target="_blank" rel="noopener">Project Gutenberg</a> and <a href="https://zh.wikisource.org/zh-hant/周易" target="_blank" rel="noopener">Wikisource</a>.</p>
     <p>English translations are from James Legge’s <a href="https://archive.org/details/sacredbooksofchi16conf" target="_blank" rel="noopener"><cite>The Yî King</cite> (1882)</a>. His spellings differ from modern pinyin. The passages marked “In plain English” and the reflection questions were written for this app.</p>
     <p>The code is dedicated to the public domain under CC0. Cormorant Garamond, DM Sans and Noto are provided under the SIL Open Font License.</p>`]

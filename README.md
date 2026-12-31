@@ -6,16 +6,16 @@ Cast a hexagram with an eight-sided die, look one up by King Wen number, or ente
 
 ## Try a reading
 
-With **D8 Dice** selected, paste `24784744` into **Lower** and choose **View hexagram**. The first two rolls give Mountain below and Wind above. Of the six line rolls, only the second causes a change. You’ll see **53, Gradual Advance**, changing to **57, Wind**.
+With **D8 Dice** and **Binary** selected, paste `24784744` into **Lower** and choose **View hexagram**. The first two rolls give Mountain below and Wind above. Of the six line rolls, only the second causes a change. You’ll see **53, Gradual Advance**, changing to **57, Wind**.
 
 The calculator opens with this example and a blank form. Opening the page never rolls the dice.
 
 | Starting point | Choose | How it works |
 | --- | --- | --- |
-| A physical die | **D8 Dice** | Roll twice, first for the lower trigram and then for the upper. For a reading with possible changes, roll six more times, from the bottom line to the top. |
+| A physical die | **D8 Dice** | Choose **Binary** (default) or **Eighth Wing**. Roll twice, first for the lower trigram and then for the upper. For a reading with possible changes, roll six more times, from the bottom line to the top. |
 | A traditional number | **Number** | Enter 1–64 and select any moving lines. Line 1 is at the bottom. Leave all six unselected for a static reading. |
 | A recorded reading | **Notation** | Enter six line values, such as `867-877`, or use one of the [other formats](#notation). |
-| A new cast without a die | **Random cast** | The browser generates eight D8 rolls and displays the reading immediately. |
+| A new cast without a die | **Random cast** | The browser generates eight D8 rolls using the selected trigram order and displays the reading immediately. |
 | A name, pattern or theme | **All hexagrams** | Browse the King Wen sequence or search by number, English name, Chinese title, pinyin, binary pattern, trigrams or theme. |
 
 **D8 Dice** takes faces from 1 to 8. You can paste two or eight digits into **Lower**, or six into any line box. Leave all six line boxes blank to consult the figure without changes. If you already have line values from 6 to 9, use **Notation**.
@@ -39,7 +39,15 @@ Select a related hexagram to read it on its own. Browser Back returns to the pre
 
 Use the bookmark beside the figure’s name to keep a reading in **Saved**. Bookmarks and preferences stay in the current browser. Local storage can be cleared or unavailable, especially in private browsing or when opening a local file. To keep a separate record, copy the notation, print the reading or save a card.
 
-On the web, the link button copies a URL that reopens the reading. When you run the calculator from disk, the copy button gives you a code to paste into **Notation**. A link ending in `#53.2` means hexagram 53 with line 2 moving. A link ending in `#d8-24784744` preserves the eight die faces as well. Different rolls can produce the same reading.
+On the web, the link button copies a URL that reopens the reading. Bookmarks and links for dice casts preserve both the rolls and the trigram order. When you run the calculator from disk, the copy button gives you a code to paste into **Notation**. This code records the reading without the original rolls.
+
+These three links all give hexagram 53 with line 2 moving.
+
+| Link ending | What it records |
+| --- | --- |
+| `#53.2` | King Wen number and moving line |
+| `#d8-24784744` | Eight rolls in Binary order |
+| `#d8-wing-74784744` | Eight rolls in Eighth Wing order |
 
 ### Share a 4:3 card
 
@@ -51,28 +59,32 @@ Select **Share card** beside the figure. If you’ve edited the form, choose **V
 | **Reading** | 2400 × 1800 | The Judgment, moving lines, any applicable all-nines or all-sixes passage, resulting Judgment and Great Image. |
 | **Combined** | 3600 × 2700 | Calculations on the left, the reading on the right and sequences across the bottom. |
 
-All three layouts include the diagrams, names, themes, trigrams, movement, line values, binary and decimal notation, and King Wen reference. Dice readings also include the recorded rolls. Read the trigram windows, emblems and Flower petals from left to right, starting at the bottom of the figure.
+All three layouts include the diagrams, names, themes, trigrams, movement, line values, binary and decimal notation, and King Wen reference. Dice readings also include the recorded rolls and trigram order. Read the trigram windows, emblems and Flower petals from left to right, starting at the bottom of the figure.
 
 **Reading** and **Combined** support all three language settings. The type adjusts to fit the passages. Modern reading aids appear when space permits. An unchanging Chinese reading includes all six line texts for reference.
 
-For an example with all six lines moving, paste `55388388` into **Lower**. This gives **51, Thunder**, changing to **57, Wind**. Choose **Combined** and **Bilingual**, then select the preview to inspect the full-size image.
+For an example with all six lines moving, paste `55388388` into **Lower** with **Binary** selected, or use `33388388` with **Eighth Wing**. This gives **51, Thunder**, changing to **57, Wind**. Choose **Combined** and **Bilingual**, then select the preview to inspect the full-size image.
 
 The browser creates the image locally. Choose **Download PNG**, or use **Share PNG** or **Copy PNG** where supported. Sending the full-resolution image lets the recipient zoom in on longer readings.
 
 ## How the dice work
 
-Each trigram has three bits, written bottom to top. Yang is 1 and yin is 0. The bottom line is the most significant bit, and the lower trigram comes first. The D8 face is the binary value of the trigram plus one. The Eighth Wing uses a different sequence (Hacker, pp. 37, 104).
+Under **D8 Dice**, choose **Binary** or **Eighth Wing** to set how the first two rolls map to the lower and upper trigrams. The names beside the inputs show what each face means. Switching preserves the faces you entered. Select **View hexagram** to apply the new interpretation to the reading.
 
-| D8 | Bits | Trigram | Eighth Wing |
-| ---: | :---: | --- | ---: |
-| 1 | 000 | ☷ Earth | 2 |
-| 2 | 001 | ☶ Mountain | 7 |
-| 3 | 010 | ☵ Water | 5 |
-| 4 | 011 | ☴ Wind | 4 |
-| 5 | 100 | ☳ Thunder | 3 |
-| 6 | 101 | ☲ Fire | 6 |
-| 7 | 110 | ☱ Lake | 8 |
-| 8 | 111 | ☰ Heaven | 1 |
+**Binary** is the default. Each trigram has three bits, written bottom to top. Yang is 1 and yin is 0. The bottom line is the most significant bit. Add one to the decimal value to get the die face. **Eighth Wing** numbers the trigrams in the order given in the [*Shuo Gua* (Discussion of the Trigrams)](https://ctext.org/book-of-changes/shuo-gua), chapter 7 (Hacker, pp. 37, 104).
+
+| D8 face | Binary | Eighth Wing |
+| ---: | --- | --- |
+| 1 | ☷ Earth · `000` | ☰ Heaven · `111` |
+| 2 | ☶ Mountain · `001` | ☷ Earth · `000` |
+| 3 | ☵ Water · `010` | ☳ Thunder · `100` |
+| 4 | ☴ Wind · `011` | ☴ Wind · `011` |
+| 5 | ☳ Thunder · `100` | ☵ Water · `010` |
+| 6 | ☲ Fire · `101` | ☲ Fire · `101` |
+| 7 | ☱ Lake · `110` | ☶ Mountain · `001` |
+| 8 | ☰ Heaven · `111` | ☱ Lake · `110` |
+
+For example, a pair of ones gives Earth (2) in Binary and Heaven (1) in Eighth Wing. Both orders use the same six line rolls, binary notation, King Wen numbers and rules for derived hexagrams.
 
 Independent uniform trigram rolls give each six-bit pattern a probability of 1/64. Each line begins as yin or yang with probability 1/2. Each additional roll tests the corresponding line. A yang line changes on 1–3, a yin line only on 8. The conditional rates of 3/8 and 1/8 reproduce the conventional yarrow-stalk distribution exactly (Hacker, pp. 130–138).
 
@@ -87,7 +99,7 @@ For example, moving yin requires both a yin line and a roll of 8. Its probabilit
 
 **Random cast** uses eight independent random bytes from the browser. Taking each byte modulo eight and adding one gives exactly 32 possible byte values per die face.
 
-When you switch from a number or notation lookup to **D8 Dice**, the calculator shows one equivalent set of rolls. The last column above gives the representative face for each line value. The reading alone cannot tell you which faces were rolled.
+After a number or notation lookup, **D8 Dice** shows one equivalent set of rolls. Switching the trigram order translates the two suggested faces to keep the same reading. The last column above gives the representative face for each line value. The reading alone cannot tell you which faces were rolled.
 
 ### Notation
 
@@ -171,6 +183,11 @@ Hexagram.parse('968-878').movingLineNumbers;         // [1, 2]
 const cast = new Hexagram(new Trigram(2), new Trigram(4), [7, 8, 4, 7, 4, 4]);
 cast.number;             // 53
 cast.movingLineNumbers;  // [2]
+
+Trigram.fromRoll(7, 'wing').name;          // "Mountain"
+diceKey(cast);                             // "d8-24784744"
+diceKey(cast, 'wing');                     // "d8-wing-74784744"
+decodeKey('d8-wing-74784744').number;      // 53
 ```
 
 Line arrays start at index 0, with the bottom line first. Public line positions run from 1 to 6. A hexagram constructed without line rolls is static. The `movingLineNumbers` getter works for every figure. The boolean mask `movingLines` and the method `target()` require line rolls, which the number and notation constructors supply automatically.
@@ -183,7 +200,7 @@ Run the dependency-free test suite from the repository root with Node.js 18 or l
 node --test tests/*.cjs
 ```
 
-The tests cover all 4,096 combinations of hexagrams and moving lines, notation round trips, D8 probabilities, relationships, Hacker’s worked examples and the alignment of all 384 line positions in each language.
+The tests cover all 4,096 combinations of hexagrams and moving lines in both trigram orders, notation round trips, D8 probabilities, relationships, Hacker’s worked examples and the alignment of all 384 line positions in each language.
 
 For optional interface tests, run the following commands from the repository root.
 
